@@ -1,0 +1,6 @@
+# 원본 사진과 음악은 이 컴퓨터에만 둠
+/assets/*
+!/assets/game/
+!/assets/README.txt
+_t.js
+__pycache__/

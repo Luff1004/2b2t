@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2b2t</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 72'%3E%3Cpath d='M6 6C16 0 28 0 39 5L35 33C24 28 13 28 2 34Z' fill='%23f2552c'/%3E%3Cpath d='M43 7C54 12 66 12 78 6L74 34C62 40 50 40 39 35Z' fill='%237cbb2b'/%3E%3Cpath d='M1 38C12 32 23 32 34 37L30 65C19 60 8 60 -3 66Z' fill='%233a8ee6'/%3E%3Cpath d='M38 39C49 44 61 44 73 38L69 66C57 72 45 72 34 67Z' fill='%23fbbc1c'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A desktop horror game on an early-2000s style computer desktop. The player follows 19 night photos through locked folders.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font:12px/1.45 Tahoma,'굴림',Gulim,'돋움',sans-serif;color:#000;user-select:none;-webkit-user-select:none}
+#os>section{position:fixed;inset:0;display:none}
+#os>section.show{display:block}
+button{font:inherit;color:inherit}
+
+/* 전원 */
+#pw{background:#000;cursor:pointer}
+#pw p{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;color:#555;font-size:14px}
+
+/* 부팅 */
+#boot{background:#000}
+.bl{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;color:#fff}
+.bl{display:flex;flex-direction:column;align-items:center}
+.bt{display:flex;align-items:flex-end;gap:10px}
+.bl h1{margin:0;text-align:left;font:700 50px/1 'Franklin Gothic Medium','Trebuchet MS',Arial,sans-serif;letter-spacing:-1px}
+.bl h1 small{display:block;font:700 15px Arial,sans-serif;letter-spacing:0;margin:0 0 2px 3px}
+.bl h1 sup,.wl h2 sup{font:italic 700 26px Arial,sans-serif;color:#ff7a00;vertical-align:top;margin-left:2px}
+.bcopy{position:absolute;left:20px;bottom:18px;color:#fff;font:11px/1.4 Arial,sans-serif}
+.bms{position:absolute;right:22px;bottom:18px;color:#fff;font:italic 700 20px Arial,sans-serif}
+.lbar{width:150px;height:16px;margin:60px auto 0;border:2px solid #b2b2b2;border-radius:4px;padding:2px;overflow:hidden;position:relative}
+.lbar i{position:absolute;top:2px;bottom:2px;width:30px;display:flex;gap:2px;animation:lb 1.6s linear infinite}
+.lbar i:before,.lbar i:after,.lbar i b{content:'';flex:1;background:linear-gradient(#2838c7,#7f9bff 50%,#2838c7)}
+@keyframes lb{from{left:-34px}to{left:150px}}
+
+/* 환영 화면 */
+#wel{background:#5a7edc}
+#wel:before,#wel:after{content:'';position:absolute;left:0;right:0;height:13%;background:#00309c}
+#wel:before{top:0;border-bottom:2px solid #f9a53e}
+#wel:after{bottom:0;border-top:2px solid #6c8ee8}
+.wl{position:absolute;left:0;width:50%;top:40%;text-align:right;padding-right:40px;color:#fff}
+.wl .flag{display:block;margin:0 0 4px auto}
+.wl h2{margin:0;font:700 38px/1 'Franklin Gothic Medium','Trebuchet MS',Arial,sans-serif;letter-spacing:-1px}
+.woff{position:absolute;left:3%;bottom:4%;z-index:2;display:flex;align-items:center;gap:8px;color:#fff;font-size:14px;cursor:pointer}
+.woff i{width:24px;height:24px;border-radius:4px;border:1px solid #fff;background:linear-gradient(135deg,#f08a5d,#c2391b);display:grid;place-items:center;font-style:normal;font-weight:700}
+.whelp{position:absolute;right:3%;bottom:3.2%;z-index:2;color:#fff;font-size:12px;text-align:left;line-height:1.5}
+.wl p{margin:10px 0 0;font-size:15px}
+.wdiv{position:absolute;left:50%;top:22%;bottom:22%;width:1px;background:linear-gradient(#5a7edc,#c5d3fc,#5a7edc)}
+.wu{position:absolute;left:calc(50% + 40px);top:40%;display:flex;gap:14px;align-items:center;padding:8px 40px 8px 8px;border-radius:8px;cursor:pointer;color:#fff;font-size:22px}
+.wu:hover{background:linear-gradient(90deg,#00309c,#5a7edc)}
+.wu .pic{width:56px;height:56px;border:2px solid #fff;border-radius:5px;background:#f6c94a;display:grid;place-items:center;overflow:hidden}
+#wmsg{position:absolute;inset:40% 0 auto;text-align:center;color:#fff;font:italic 700 48px 'Franklin Gothic Medium','Arial Black',Tahoma,sans-serif;display:none}
+
+/* 바탕화면 */
+#desk{background:#3a6ea5}
+#wall{position:absolute;inset:0;width:100%;height:100%}
+#icons{position:absolute;inset:0 0 30px}
+.ic{position:absolute;width:84px;text-align:center;cursor:default;padding:2px}
+.ic svg{display:block;margin:0 auto 3px}
+.ic span{color:#fff;text-shadow:1px 1px 1px #000;padding:0 2px}
+.ic.sel svg{filter:brightness(.7) sepia(1) hue-rotate(180deg) saturate(3)}
+.ic.sel span{background:#316ac5;text-shadow:none}
+#wl{position:absolute;inset:0 0 30px;pointer-events:none}
+#wl>*{pointer-events:auto}
+
+/* 작업 표시줄 */
+#bar{position:absolute;left:0;right:0;bottom:0;height:30px;z-index:900;display:flex;background:linear-gradient(#3168d5,#4993e6 8%,#2157d7 40%,#2663e0 88%,#1941a5)}
+#start{height:30px;padding:0 24px 0 8px;border:0;border-radius:0 12px 12px 0;background:linear-gradient(#3c9b3c,#5eb95e 12%,#3d963d 50%,#2f8a2f 90%,#1f6a1f);color:#fff;font:italic 700 17px Tahoma,'돋움',sans-serif;text-shadow:1px 1px 1px #1a4a1a;display:flex;align-items:center;gap:6px;cursor:pointer;box-shadow:inset -2px 0 3px #0004}
+#start:hover{filter:brightness(1.1)}
+#tasks{flex:1;display:flex;gap:3px;padding:3px 6px;overflow:hidden}
+.tbt{flex:0 1 160px;min-width:40px;height:24px;border:1px solid #1e4ec2;border-radius:3px;background:linear-gradient(#5b9cf5,#3c81f3);color:#fff;text-align:left;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tbt.on{background:linear-gradient(#1e4ab8,#2a5bd0);box-shadow:inset 1px 1px 2px #0006}
+#tray{display:flex;align-items:center;gap:10px;padding:0 14px;color:#fff;background:linear-gradient(#0c59b9,#139ee9 8%,#18b5f2 15%,#139beb 40%,#1290e8 88%,#0d8dea);border-left:1px solid #092e8a;box-shadow:inset 1px 0 1px #18bbff}
+#smenu{position:absolute;left:0;bottom:30px;width:390px;z-index:950;display:none;border-radius:8px 8px 0 0;overflow:hidden;box-shadow:2px 0 8px #0007;background:#fff;border:1px solid #1e4ec2}
+#smenu.open{display:block}
+.smh{height:58px;border-bottom:2px solid #e3893a;display:flex;align-items:center;gap:10px;padding:0 10px;color:#fff;font-size:15px;font-weight:700;background:linear-gradient(#1868ce,#0e60cb 12%,#0e60cb 88%,#1a5fb6);text-shadow:1px 1px 1px #0005}
+.smh .pic{width:40px;height:40px;border:2px solid #fff;border-radius:4px;background:#f6c94a;display:grid;place-items:center}
+.smc{display:flex}.sml{flex:1;padding:6px 4px;background:#fff}.smr{width:190px;padding:6px 4px;background:#d3e5fa;border-left:1px solid #95bdee;color:#00136b}.mi small{display:block;color:#888;font-size:11px}.smc .sep{border-top:1px solid #d5d5d5;margin:4px 6px}.allp{text-align:center}
+.mi{padding:6px 10px;border-radius:2px;cursor:pointer}
+.mi:hover{background:#316ac5;color:#fff}
+.smf i{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:5px;border-radius:3px;border:1px solid #fff;background:linear-gradient(135deg,#f08a5d,#c2391b);font-style:normal}.smf .ky{background:linear-gradient(135deg,#ffd75a,#e59a12)}
+.smf{display:flex;justify-content:flex-end;gap:6px;padding:6px 10px;background:linear-gradient(#1868ce,#0e60cb);color:#fff}
+.smf span{display:flex;align-items:center;padding:4px 8px;cursor:pointer;border-radius:2px}
+.smf span:hover{background:#ffffff30}
+
+/* 창 */
+.win{position:absolute;display:flex;flex-direction:column;background:#ece9d8;border-radius:8px 8px 0 0;box-shadow:2px 4px 14px #0006;overflow:hidden;min-width:200px}
+.tb{height:29px;flex:none;display:flex;align-items:center;gap:6px;padding:0 5px 0 8px;color:#fff;font:700 13px 'Trebuchet MS','굴림',Gulim,sans-serif;text-shadow:1px 1px #0a1883;background:linear-gradient(#0997ff,#0053ee 9%,#0050ee 40%,#06f 86%,#005bff 93%,#003dd7);cursor:default}
+.win:not(.on) .tb{background:linear-gradient(#7a9ce9,#7d9ee5 30%,#92afe8);text-shadow:none;color:#d8e4f8}
+.tt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tbi{width:16px;height:16px;flex:none}
+.x{width:21px;height:21px;padding:0;border:1px solid #fff;border-radius:3px;background:radial-gradient(circle at 30% 30%,#f0a080,#d8542a 60%,#b33a14);color:#fff;font:700 14px/1 Tahoma,sans-serif;cursor:pointer}
+.x.mn,.x.mx{background:linear-gradient(135deg,#6a9cf7,#2861e0 60%,#1d4fcf);font-size:12px}
+.win:not(.on) .x{filter:saturate(.4) brightness(1.1)}
+.bd{flex:1;min-height:0;display:flex;flex-direction:column;border:3px solid #0058ee;border-top:0}
+.win:not(.on) .bd{border-color:#7a9ce9}
+.menu{display:flex;gap:2px;padding:2px 4px;border-bottom:1px solid #d6d2c2;flex:none}
+.menu span{padding:2px 7px;border-radius:2px;cursor:default;position:relative}
+.menu span:hover{background:#316ac5;color:#fff}
+.tool{display:flex;align-items:center;gap:4px;padding:3px 6px;border-bottom:1px solid #d6d2c2;flex:none}
+.tbtn{display:flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid transparent;border-radius:3px;background:none;cursor:pointer}
+.tbtn:hover:not(:disabled){border-color:#b5b19f;background:#fff}
+.tbtn:disabled{opacity:.45;cursor:default}
+.tbtn b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(#5fc85f,#2a8f2a);color:#fff;font-size:12px}
+.tbtn:disabled b{background:#aaa}
+.tbtn b.yl{background:linear-gradient(#ffd75a,#e5a312);border-radius:3px}.tbtn b.sr{background:linear-gradient(#8fc0ff,#3a78d8)}.tbtn b.gy{background:linear-gradient(#e8e8e8,#9a9a9a);color:#333;border-radius:3px}
+.tsep{width:1px;height:22px;background:#c5c2b2;margin:0 3px}
+.mflag{margin-left:auto;background:#fff;padding:0 6px!important;border-left:1px solid #d6d2c2}.mflag:hover{background:#fff!important}
+.addr{display:flex;align-items:center;gap:6px;padding:3px 6px;border-bottom:1px solid #d6d2c2;flex:none}
+.addr div{flex:1;background:#fff;border:1px solid #7f9db9;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.expb{flex:1;min-height:0;display:flex}
+.side{width:170px;flex:none;padding:10px;background:linear-gradient(#7ba2e7,#6375d6);overflow:hidden}
+.box{border-radius:5px 5px 0 0;overflow:hidden;margin-bottom:12px}
+.box h4{margin:0;padding:5px 9px;font-size:12px;color:#215dc6;background:linear-gradient(90deg,#fff,#c6d3f7)}
+.box div{background:#d6dff7;padding:7px 9px;color:#215dc6;line-height:1.8}
+.grid{flex:1;min-width:0;background:#fff;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:12px;overflow:auto}
+.fi{width:100px;text-align:center;padding:4px 2px;border:1px solid transparent;cursor:default}
+.fi svg{display:block;margin:0 auto 4px}
+.fi span{padding:0 2px;word-break:keep-all;overflow-wrap:anywhere}
+.fi.sel span{background:#316ac5;color:#fff}
+.fi.sel svg{filter:brightness(.8) sepia(.6) hue-rotate(180deg) saturate(2)}
+.empty{color:#888;padding:4px}
+
+.det{white-space:pre-line}
+.stat{flex:none;height:22px;padding:3px 8px;border-top:1px solid #d6d2c2;background:#ece9d8;white-space:nowrap;overflow:hidden}
+textarea.doc,.skd{flex:1;resize:none;border:0;border-top:1px solid #d6d2c2;outline:0;padding:6px 8px;font:13px/1.65 '굴림체',GulimChe,'돋움체',DotumChe,monospace;user-select:text;-webkit-user-select:text}
+.pv{flex:1;background:#e8ecf4;display:flex;align-items:center;justify-content:center;padding:10px}
+.pv{min-height:0}
+.pv img{max-width:100%;max-height:100%;box-shadow:0 0 0 1px #9aa;object-fit:contain}
+.pv .blk{height:100%;aspect-ratio:3/4;max-width:100%;background:#000;box-shadow:0 0 0 1px #9aa}
+.pvb{flex:none;display:flex;justify-content:center;align-items:center;gap:2px;padding:4px;background:#e8ecf4;border-top:1px solid #c9d1e0}
+.pb{width:28px;height:26px;border:1px solid transparent;border-radius:3px;background:none;cursor:pointer;color:#2a4a8a;font-size:13px}
+.pb:hover:not(:disabled){border-color:#8aa0c8;background:#fff}.pb:disabled{color:#9aa8c0;cursor:default}
+.psep{width:1px;height:18px;background:#b8c2d6;margin:0 4px}
+.th{width:84px;height:84px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;border:1px solid #d6dce6;background:#fff}
+.th img{max-width:76px;max-height:76px;box-shadow:1px 1px 2px #0003}
+.fi.sel .th{border-color:#316ac5;outline:2px solid #316ac5}
+
+/* 대화 상자 */
+.modal{position:absolute;inset:0 0 30px;z-index:980;display:grid;place-items:center}
+.dlg{position:relative;min-width:330px;max-width:440px}
+.dl{display:flex;gap:14px;padding:16px 18px 8px;align-items:flex-start}
+.dl p{margin:4px 0 0;white-space:pre-line;line-height:1.7}
+.di{width:32px;height:32px;flex:none}
+.db{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 14px 14px}
+.btn{min-width:76px;height:24px;padding:0 12px;border:1px solid #003c74;border-radius:3px;background:linear-gradient(#fff,#ece9d8 86%,#d6d0c5);cursor:pointer}
+.btn:hover{box-shadow:inset 0 0 0 2px #f8b636}
+.btn:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.dlg input{display:block;margin-top:10px;width:220px;height:24px;font-size:16px;border:1px solid #7f9db9;padding:0 6px;outline:0;user-select:text;-webkit-user-select:text}
+
+/* 점프스케어, 효과 */
+#js{position:fixed;inset:0;z-index:5000;display:none;background:#000}
+#js.on{display:block}
+#js.shake{animation:shk .07s infinite}
+#js.stare img{object-fit:cover}
+#js.dim img{opacity:.35}
+#js.slow{background:#000}#js.slow img{object-fit:contain;animation:slowin 6.5s ease-in forwards;opacity:0}
+@keyframes slowin{to{opacity:1}}
+#js img{width:100%;height:100%;object-fit:cover;display:block}
+.flood{position:absolute;inset:-20px 0 0 30%;color:#ff1a1a;font:700 46px/1 'Times New Roman',serif;white-space:pre;letter-spacing:-2px;text-shadow:0 0 6px #000;opacity:.9;overflow:hidden}
+body.rgb #desk{filter:url(#rgbf) contrast(1.2);transform:translateX(3px)}
+#bsod{background:#0000aa;color:#fff;cursor:none}
+#bsod pre{margin:0;padding:24px 28px;font:16px/1.25 'Lucida Console',Consolas,monospace;white-space:pre-wrap;word-break:break-all;height:100%;overflow:hidden}
+@keyframes shk{0%{transform:translate(0,0) scale(1.06)}25%{transform:translate(-14px,9px) scale(1.08)}50%{transform:translate(11px,-12px) scale(1.05)}75%{transform:translate(-8px,-6px) scale(1.09)}}
+#desk.gray>:not(.modal){filter:grayscale(1)}
+body.gl #desk{animation:gl .32s steps(4)}
+@keyframes gl{0%{filter:invert(1)}25%{filter:hue-rotate(90deg) contrast(2);transform:translateX(8px)}50%{filter:none;transform:translateX(-6px)}75%{filter:invert(1) grayscale(1)}100%{filter:none;transform:none}}
+#blank{background:#000;cursor:none}
+@media(prefers-reduced-motion:reduce){#js.on{animation:none}body.gl #desk{animation:none}.lbar i{animation:none;left:60px}}
+
+/* 걸어가며 보기 */
+#walk{position:fixed;inset:0;z-index:4000;background:#000;display:none;cursor:none;overflow:hidden;--th:0}
+#walk.on{display:block}
+#walk .ph{position:absolute;left:50%;top:50%;height:100vh;aspect-ratio:3/4;max-width:100vw;will-change:transform}
+#walk .ph img{width:100%;height:100%;display:block;object-fit:cover;filter:contrast(1.1) saturate(.8) brightness(.9)}
+#walk.cut .ph{visibility:hidden}
+#walk.run .ph img{filter:blur(3px) contrast(1.25) saturate(.7)}
+#walk.dark .ph img{filter:brightness(.55) contrast(1.4)}
+#walk .ovs{position:absolute;inset:0}
+#grain{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none}
+#walk .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent calc(48% - var(--th)*25%),rgba(0,0,0,.92) 100%)}
+#walk .flash{position:absolute;inset:0;pointer-events:none;background:#000;opacity:0}
+#walk.flk .flash{animation:flk 1.4s steps(1) 1}
+@keyframes flk{0%{opacity:.9}8%{opacity:0}14%{opacity:.95}18%{opacity:.2}30%{opacity:1}52%{opacity:0}60%{opacity:.85}64%{opacity:0}100%{opacity:0}}
+#walk.frz .ph img{filter:url(#rgbf) contrast(1.6)}
+#walk.frz{animation:frz .12s steps(2) infinite}
+@keyframes frz{50%{transform:translateX(5px)}}
+#js img.neg{filter:invert(1) sepia(1) saturate(9) hue-rotate(-40deg) contrast(2.2)}
+/* 알림 풍선 */
+#bal{position:fixed;right:8px;bottom:38px;z-index:4500;width:260px;background:#ffffe1;border:1px solid #000;border-radius:7px;padding:8px 24px 10px 10px;font:11px Tahoma,sans-serif;box-shadow:2px 3px 4px #0006;display:none;cursor:pointer}
+#bal.on{display:block}
+#bal b{display:block;margin-bottom:4px}
+#bal p{margin:0;word-break:break-all;line-height:1.35}
+#bal i{position:absolute;right:6px;top:4px;font-style:normal;color:#666}
+#bal::after{content:"";position:absolute;right:46px;bottom:-12px;border:6px solid transparent;border-top:6px solid #ffffe1;filter:drop-shadow(0 1px 0 #000)}
+#env{display:inline-flex;cursor:pointer}#env[hidden]{display:none}
+.casc{position:absolute!important;min-width:280px}
+/* 시작 화면 */
+#lang,#prep{background:#000;color:#bbb}
+.cen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#lang .cen{flex-direction:row;gap:28px}
+.lb{background:none;border:1px solid #444;color:#ccc;padding:10px 30px;font:15px Tahoma,'굴림',sans-serif;cursor:pointer}
+.lb:hover{border-color:#aaa;color:#fff}
+#prep pre{margin:0;font:16px/1.9 'Courier New','굴림체',monospace;color:#bbb;white-space:pre-wrap;text-align:left}
+#blank.msg{position:absolute;inset:0;display:flex!important;align-items:center;justify-content:center;color:#888;font:15px Tahoma,'굴림',sans-serif}
+#end{background:#000;color:#ddd}
+.endc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+#etxt{font-size:20px;color:#eee;text-shadow:0 0 6px #000,0 0 14px #000;position:relative}
+#tm{font:300 60px/1.1 Tahoma,sans-serif;letter-spacing:3px;color:#ddd}
+.dimt{color:#666;margin:0}
+#edone{margin-top:26px}
+body.frz #desk{filter:url(#rgbf) contrast(1.4);animation:frz .12s steps(2) infinite}
+@keyframes frz{50%{transform:translateX(5px)}}
+.form{min-width:420px!important;max-width:460px!important}
+.form label{display:flex;align-items:center;gap:8px;margin-top:8px}
+.form label span{width:110px;flex:none}
+.form input{flex:1;height:22px;border:1px solid #7f9db9;padding:0 5px;font:12px Tahoma,sans-serif;user-select:text;-webkit-user-select:text}
+/* Outlook Express */
+.oet{display:flex;gap:2px;padding:3px 6px;border-bottom:1px solid #d6d2c2;background:#f4f2e8}
+.oet span{padding:3px 7px;color:#444;font-size:11px}
+.oet .rep,.oet .snd{cursor:pointer;color:#000}.oet .rep:hover,.oet .snd:hover{background:#fff;box-shadow:0 0 0 1px #8aa0c8}
+.oeb{flex:1;display:flex;min-height:0}
+.oef{width:180px;border-right:1px solid #9cb0d6;background:#fff;overflow:auto}
+.oeh{padding:3px 6px;background:#d8e4f8;border-bottom:1px solid #9cb0d6;font-weight:700}
+.otr div{padding:2px 6px;white-space:nowrap}.otr .t1{padding-left:18px}.otr .t2{padding-left:32px;cursor:pointer}.otr .ib{background:#316ac5;color:#fff}.otr .bold{font-weight:700}
+.oer{flex:1;display:flex;flex-direction:column;min-width:0}
+.oel{height:38%;overflow:auto;background:#fff;border-bottom:4px solid #ece9d8}
+.oel table{width:100%;border-collapse:collapse;table-layout:fixed}
+.oel th{text-align:left;font-weight:400;background:linear-gradient(#fff,#ebeadb);border:1px solid #d6d2c2;padding:2px 5px}
+.oel td{padding:2px 5px;white-space:nowrap;overflow:hidden;cursor:default}
+.oel tr.unr td{font-weight:700}.oel tr.sel td{background:#316ac5;color:#fff}
+.oep{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff}
+.oeph{padding:5px 8px;background:#ece9d8;border-bottom:1px solid #d6d2c2;line-height:1.6}
+.oebody{flex:1;overflow:auto;padding:10px 12px;font:13px/1.6 Arial,'굴림',sans-serif;white-space:pre-wrap;word-break:break-all;user-select:text}
+.rtx{border-top:1px solid #d6d2c2!important;user-select:text!important}
+/* 녹음기 */
+.fxm{display:none;position:absolute;left:62px;top:52px;background:#fff;border:1px solid #888;box-shadow:2px 2px 4px #0005;z-index:5;padding:2px 0}
+.fxm.on{display:block}.fxm div{padding:3px 22px;white-space:nowrap;cursor:default}.fxm div:hover{background:#316ac5;color:#fff}
+.menu .fx{cursor:default}
+.srb{flex:1;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.srt{display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.srt b{font-weight:400}
+.wv{border:2px inset #fff;background:#000}
+.srs{position:relative;height:6px;border:1px solid #888;background:#fff;margin:0 4px}
+.srs i{position:absolute;top:-6px;left:0;width:10px;height:16px;margin-left:-5px;background:linear-gradient(#fff,#d6d3c6);border:1px solid #777;border-radius:2px}
+.srbt{display:flex;gap:4px;justify-content:center}
+.sb{width:42px;height:24px;font-size:11px;background:linear-gradient(#fff,#ece9d8);border:1px solid #7f7f7f;border-radius:3px;cursor:pointer;color:#000}
+.sb:active{background:#d6d3c6}.sb.rd{color:#b00;opacity:.55}
+.oatt{margin-top:2px}.oatt .af{cursor:pointer;display:inline-flex;align-items:center;gap:3px;color:#003399}
+.oatt svg{vertical-align:middle}
+/* 메신저 */
+.cto{padding:5px 8px;border-bottom:1px solid #d6d2c2}
+.cwarn{padding:4px 8px;background:#ffffe1;border-bottom:1px solid #d6d2c2;font-size:11px;color:#444}
+.clog{flex:1;min-height:0;overflow:auto;background:#fff;padding:8px 10px;font-size:13px;user-select:text}
+.clog p{margin:1px 0 9px 12px;white-space:pre-wrap;word-break:break-word;color:#000}
+.cj{color:#777}.cm{color:#36c}
+.cin{display:flex;gap:6px;padding:6px;align-items:stretch}
+.cin textarea{flex:1;min-width:0;height:44px;resize:none;border:1px solid #7f9db9;padding:4px;font:13px Tahoma,sans-serif;user-select:text;-webkit-user-select:text}
+/* 안내문 */
+#guide{background:#000;color:#bdbdbd;overflow-y:auto}
+.gin{max-width:620px;margin:0 auto;padding:44px 22px 60px;font:15px/1.75 '맑은 고딕','Malgun Gothic',sans-serif;word-break:keep-all}
+.gin h1,.gwin h1{font-size:22px;margin:0 0 8px}.gin h1{color:#eee}
+.gin h2,.gwin h2{font-size:16px;margin:24px 0 4px}.gin h2{color:#eee}
+.gin p,.gwin p{margin:4px 0}.gin ul,.gwin ul{margin:4px 0;padding-left:20px}.gin li,.gwin li{margin:3px 0}
+.gin b{color:#fff}
+.gin table,.gwin table{border-collapse:collapse;margin:8px 0;width:100%}
+.gin td,.gwin td{border:1px solid #3a3a3a;padding:5px 10px;vertical-align:top}.gin td:first-child,.gwin td:first-child{white-space:nowrap}
+.gwin td{border-color:#c9c6b8}
+.gin .lb{display:block;margin:34px auto 0;font-family:inherit}
+.gwin{flex:1;min-height:0;overflow:auto;background:#fff;color:#111;padding:14px 18px;font:13px/1.7 '맑은 고딕','Malgun Gothic',sans-serif;word-break:keep-all}
+/* 잠금 창 */
+.modal.lock{inset:0;z-index:990;background:#00309c}
+.lock .pz{display:block;width:300px;max-width:100%;margin:0 auto 6px;border:1px solid #7f9db9}
+.lock label{padding:0 16px}.lock .lh{margin:6px 16px 0;min-height:48px;color:#a00;line-height:1.35}
+/* 하루 끝 */
+#etxt{opacity:0;transition:opacity 2.4s;padding:0 24px}
+#etxt.on{opacity:1}
+/* 메신저 */
+.mme{padding:8px 10px;border-bottom:1px solid #d6d2c2;background:linear-gradient(90deg,#dbe8fb,#fff)}
+.mls{flex:1;min-height:0;overflow:auto;background:#fff;padding:6px 0}.mls h5{margin:6px 10px 3px;font:700 11px Tahoma,sans-serif;color:#1d5fae}
+.mp{display:flex;align-items:center;gap:7px;padding:3px 10px 3px 18px;cursor:pointer}.mp:hover{background:#316ac5;color:#fff}.mp.off svg{filter:grayscale(1) opacity(.6)}.mp.bold{font-weight:700}
+.cd{margin:2px 0 6px;text-align:center;font-size:11px;color:#767676}.clog p{margin-bottom:4px}.clog p.cs{margin-left:0;color:#767676;font-size:12px}.cj,.cm{margin-top:7px}
+.tbt.fl{animation:tbfl 1s steps(1) infinite}@keyframes tbfl{50%{background:#e58a1f}}
+/* 작은 글, 놀래키기 */
+#tiny{position:fixed;inset:0;z-index:4900;background:#000;display:flex;align-items:center;justify-content:center;cursor:none}
+#tiny pre{margin:0;font:6px/1.6 Tahoma,'맑은 고딕',sans-serif;color:#4a4a4a;white-space:pre;letter-spacing:.2px}
+#js.hit img{animation:hit .5s ease-out;object-position:50% 36%}@keyframes hit{from{transform:scale(1.7)}to{transform:scale(1)}}
+.win .bd{position:relative}
+#js.peek{background:#000}#js.peek img{object-fit:contain}
+/* 작은 공포, XP */
+.freeze{position:fixed;inset:0;z-index:9000;cursor:wait}
+.cin .btn.dn{border-style:inset;background:#ddd}
+.gcur{position:absolute;z-index:4500;pointer-events:none;transition:left 4.5s cubic-bezier(.4,0,.6,1),top 4.5s cubic-bezier(.4,0,.6,1)}
+#ss{position:fixed;inset:0;z-index:4800;background:#000;display:none;cursor:none}#ss.on{display:block}
+#ss b{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;color:#fff;font:italic 700 46px 'Trebuchet MS',Arial,sans-serif;white-space:nowrap}
+#ss b sup{font-size:18px;color:#f60;margin-left:2px}#ss b svg{width:58px;height:52px}
+#ss.bad b{font:700 40px 'Courier New',monospace;color:#7a0000;letter-spacing:4px}
+#ctx{position:absolute;z-index:4600;min-width:170px;background:#fff;border:1px solid #aca899;box-shadow:2px 2px 3px #0005;padding:2px 0;font:11px Tahoma,sans-serif}
+#ctx div{padding:4px 20px 4px 22px;display:flex;justify-content:space-between;cursor:default}#ctx div:hover:not(.off){background:#316ac5;color:#fff}#ctx .off{color:#aca899}
+#ctx hr{border:0;border-top:1px solid #aca899;margin:3px 2px}
+textarea::placeholder{color:#b9b9b9}
+/* 엔딩 */
+#js.gfr{background:#000;overflow:hidden}#js.gfr img{position:absolute;inset:0;object-fit:contain;animation:gl 1.6s steps(2) infinite}
+#js.gfr .g1,#js.gfr .g2{mix-blend-mode:screen;opacity:0}
+#js.gfr.burst .g1{opacity:.8;filter:hue-rotate(160deg) saturate(6);clip-path:inset(18% 0 52% 0);transform:translateX(-26px)}
+#js.gfr.burst .g2{opacity:.8;filter:invert(1);clip-path:inset(61% 0 12% 0);transform:translateX(31px)}
+#js.gfr.burst>img:first-child{transform:translateX(8px) skewX(4deg)}
+.gtx{position:absolute;left:0;right:0;bottom:9%;margin:0;text-align:center;font:700 clamp(26px,5vw,64px) 'Courier New',monospace;color:#d00;letter-spacing:6px;text-shadow:3px 0 #0ff,-3px 0 #f0f}
+#js.gfr.burst .gtx{transform:translateX(-12px);text-shadow:-6px 0 #0ff,6px 0 #f00}
+#js.eyeb{background:#fff}#js.eyeb img{object-fit:contain}
+#cred{position:fixed;inset:0;z-index:6000;background:#000;display:none;overflow:hidden;cursor:default}#cred.on{display:block}
+#cred div{position:absolute;left:0;right:0;top:100%;text-align:center;animation:roll 32s linear forwards}
+#cred p{margin:0 0 10px;color:#bbb;font:15px Tahoma,'맑은 고딕',sans-serif}#cred p:first-child{font-size:34px;color:#fff;letter-spacing:4px;margin-bottom:30px}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+/* 마지막 녹음 */
+.rdw{width:380px}.rdtop{display:flex;align-items:center;gap:12px}.rdtop .sigil{width:86px;height:72px;flex:none}.rdw .bd{padding:12px 14px}.rdt{margin:0;font:700 15px Tahoma,sans-serif;letter-spacing:.5px}.rdk{margin:4px 0 10px;font-size:12px;color:#555}
+.rdn{display:flex;gap:6px;margin-bottom:10px}.rdn b{flex:1;text-align:center;padding:4px 0;border:1px solid #9b9b9b;background:#fff;font:700 13px Tahoma,sans-serif;color:#333;transition:background .4s,color .4s}
+.rdn b.ok{background:#8e0d0d;color:#fff;border-color:#5a0000}.rdv{display:block;width:100%;height:46px;border:1px solid #808080;margin-bottom:8px}
+.rdw .srbt{display:flex;align-items:center;gap:6px}.rdw .rd2{color:#c00}.rdw .rd2.on{box-shadow:inset 0 0 0 2px #c00}.rds{font-size:11px;color:#444;flex:1}
+#dev{position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:3px;align-items:center;font:11px Tahoma,'맑은 고딕',sans-serif;color:#666}#dev[hidden]{display:none}
+#dev button{padding:2px 6px;background:#222;color:#aaa;border:1px solid #444;border-radius:2px;font:inherit;cursor:pointer}#dev button:hover{background:#444;color:#fff}
+.rdi[hidden]{display:none}.rdh{margin:7px 0 0;min-height:14px;font-size:11px;color:#777;word-break:break-word}.rdi{display:flex;gap:6px;align-items:center;margin-top:8px}.rdi input{flex:1}
+/* 번역 버튼 */
+.sk{display:inline-block}
+.skd{min-height:0;white-space:pre-wrap;word-break:break-all;overflow:auto;background:#fff;color:#000}
+.trb{flex:none;height:21px;padding:0 10px;border:1px solid #003c74;border-radius:3px;background:linear-gradient(#fff,#e3e0d2);color:#000;font:11px Tahoma,'맑은 고딕',sans-serif;cursor:pointer}
+.trb:hover{box-shadow:inset 0 0 0 2px #f8b636}.trb:active{background:#dcd9cb}
+.oeph{position:relative;padding-right:80px}.oeph .trb{position:absolute;right:8px;top:7px}
+.menu .trb{margin-left:auto}.cto{display:flex;align-items:center;gap:5px}.cto .trb{margin-left:auto}
+.tb .trb{margin-left:auto;text-shadow:none}
+.oebody,.clog,.dl p,#etxt,#blank{font-family:Tahoma,'맑은 고딕','Malgun Gothic',sans-serif}
+</style>
+</head>
+<body>
+<div id="os">
+  <section id="prep" class="show"><div class="cen"><pre></pre><button class="lb" id="prepgo"></button></div></section>
+  <section id="guide"><div class="gin"></div></section>
+  <div id="cred"></div>
+  <div id="ss"><b></b></div>
+  <section id="pw"><p>Click to turn on the computer</p></section>
+  <div id="dev" hidden><span>개발자</span><button data-d="1">1일</button><button data-d="2">2일</button><button data-d="3">3일</button><button data-d="4">4일</button><button data-d="5">5일</button><button data-d="6">6일</button><button data-d="7">7일</button><button data-d="end">엔딩</button></div>
+  <section id="boot"><div class="bl"><div class="bt"><svg class="flag" width="70" height="63" viewBox="0 0 80 72"><path d="M6 6C16 0 28 0 39 5L35 33C24 28 13 28 2 34Z" fill="#f2552c"/><path d="M43 7C54 12 66 12 78 6L74 34C62 40 50 40 39 35Z" fill="#7cbb2b"/><path d="M1 38C12 32 23 32 34 37L30 65C19 60 8 60-3 66Z" fill="#2c8fe6" transform="translate(3 0)"/><path d="M38 39C49 44 61 44 73 38L69 66C57 72 45 72 34 67Z" fill="#fbbc12"/></svg><h1><small>Microsoft<sup style="font-size:9px;color:#fff;font-style:normal">®</sup></small>Windows<sup>xp</sup></h1></div><div class="lbar"><i><b></b></i></div></div><div class="bcopy">Copyright © 1985-2001<br>Microsoft Corporation</div><div class="bms">Microsoft<sup style="font-size:10px">®</sup></div></section>
+  <section id="wel">
+    <div class="wdiv"></div>
+    <div class="wl" id="wleft"><svg class="flag" width="60" height="54" viewBox="0 0 80 72"><path d="M6 6C16 0 28 0 39 5L35 33C24 28 13 28 2 34Z" fill="#f2552c"/><path d="M43 7C54 12 66 12 78 6L74 34C62 40 50 40 39 35Z" fill="#7cbb2b"/><path d="M1 38C12 32 23 32 34 37L30 65C19 60 8 60-3 66Z" fill="#2c8fe6" transform="translate(3 0)"/><path d="M38 39C49 44 61 44 73 38L69 66C57 72 45 72 34 67Z" fill="#fbbc12"/></svg><h2>Windows<sup>xp</sup></h2><p>To begin, click your user name</p></div>
+    <div class="wu" id="wuser"><div class="pic"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="20" r="11" fill="#fff6d0"/><circle cx="18" cy="19" r="1.6"/><circle cx="26" cy="19" r="1.6"/><path d="M17 25q5 4 10 0" stroke="#000" fill="none" stroke-width="1.5"/><path d="M8 44q14-18 28 0" fill="#7fb3e0"/></svg></div>Owner</div>
+    <div id="wmsg">welcome</div>
+    <div class="woff" id="woff"><i>⏻</i>Turn off computer</div>
+    <div class="whelp" id="whelp">After you log on, you can add or change accounts.<br>Just go to Control Panel and click User Accounts.</div>
+  </section>
+  <section id="desk">
+    <canvas id="wall"></canvas>
+    <div id="icons"></div>
+    <div id="wl"></div>
+    <div id="smenu">
+      <div class="smh"><div class="pic"><svg width="32" height="32" viewBox="0 0 44 44"><circle cx="22" cy="20" r="11" fill="#fff6d0"/><circle cx="18" cy="19" r="1.6"/><circle cx="26" cy="19" r="1.6"/><path d="M8 44q14-18 28 0" fill="#7fb3e0"/></svg></div>Owner</div>
+      <div class="smc"><div class="sml"><div class="mi" data-a="deny"><b>Internet</b><small>Internet Explorer</small></div><div class="mi" data-a="deny"><b>E-mail</b><small>Outlook Express</small></div><div class="sep"></div><div class="mi" data-a="deny">Notepad</div><div class="mi" data-a="deny">Paint</div><div class="mi" data-a="deny">Sound Recorder</div><div class="mi" data-a="deny">Windows Media Player</div><div class="sep"></div><div class="mi allp" data-a="deny"><b>All Programs</b> ▶</div></div>
+      <div class="smr"><div class="mi" data-a="folder"><b>New Folder</b></div><div class="mi" data-a="deny"><b>My Documents</b></div><div class="mi" data-a="deny"><b>My Recent Documents</b></div><div class="mi" data-a="deny"><b>My Pictures</b></div><div class="mi" data-a="deny"><b>My Music</b></div><div class="mi" data-a="deny"><b>My Computer</b></div><div class="sep"></div><div class="mi" data-a="deny">Control Panel</div><div class="mi" data-a="deny">Printers and Faxes</div><div class="sep"></div><div class="mi" data-a="deny">Help and Support</div><div class="mi" data-a="deny">Search</div><div class="mi" data-a="deny">Run...</div></div></div>
+      <div class="smf"><span data-a="reset"><i class="ky">→</i>Log Off</span><span data-a="off"><i>⏻</i>Turn Off Computer</span></div>
+    </div>
+    <div id="bar"><button id="start"><svg class="flag" width="20" height="18" viewBox="0 0 80 72"><path d="M6 6C16 0 28 0 39 5L35 33C24 28 13 28 2 34Z" fill="#f2552c"/><path d="M43 7C54 12 66 12 78 6L74 34C62 40 50 40 39 35Z" fill="#7cbb2b"/><path d="M1 38C12 32 23 32 34 37L30 65C19 60 8 60-3 66Z" fill="#2c8fe6" transform="translate(3 0)"/><path d="M38 39C49 44 61 44 73 38L69 66C57 72 45 72 34 67Z" fill="#fbbc12"/></svg>start</button><div id="tasks"></div><div id="tray"><span id="env" hidden title="You have new e-mail"><svg width="16" height="14" viewBox="0 0 48 40"><rect x="3" y="5" width="42" height="30" rx="2" fill="#fff8d8" stroke="#5a4a10" stroke-width="2"/><path d="M3 6l21 16 21-16" fill="none" stroke="#5a4a10" stroke-width="2.5"/></svg></span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#fff"/><path d="M11 5q2 3 0 6" stroke="#fff" fill="none"/></svg><span id="clk">10:01 PM</span></div></div>
+  </section>
+  <section id="bsod"><pre>A problem has been detected and Windows has been shut down to prevent damage
+to your computer.
+
+DOOR_IS_OPEN
+
+*** STOP: 0x00000305 (0x00000011, 0x00000000, 0x00000000, 0x00000000)
+
+
+DOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOOR</pre></section>
+  <section id="blank"></section>
+  <section id="end"><div class="endc">
+    <div id="etxt"></div>
+    <div id="ewait" hidden><p class="dimt" id="enx"></p><div id="tm">00:00:00</div><div id="edone" hidden><button class="btn" id="again"></button></div></div>
+  </div></section>
+</div>
+<div id="bal"><i>×</i><b></b><p></p></div>
+<div id="js"></div>
+<svg width="0" height="0" style="position:absolute"><filter id="rgbf"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="7" result="r2"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb"/><feBlend in="r2" in2="gb" mode="screen"/></filter></svg>
+
+<script>
+{
+/* ===== 설정 ===== */
+// 다음 날이 열리는 시각: 하루가 끝난 뒤 시계가 처음 4시 44분이 될 때 (오전, 오후 둘 다)
+const OPEN_H=[4,16],OPEN_M=44;
+const nextOpen=(now=Date.now())=>Math.min(...[0,1].flatMap(d=>OPEN_H.map(H=>{const t=new Date(now);t.setDate(t.getDate()+d);t.setHours(H,OPEN_M,0,0);return +t})).filter(t=>t>now));
+const PASS='9f3zk4a1';   // 잠긴 폴더 cover.zip 비밀번호 (녹음에서 말하는 단어로 바꾸기)
+const BGM='assets/Xori - Warm Nights 1 Hour.mp3';   // 배경음악 파일
+const BGM_VOL=.22;   // 배경음악 크기 (0 ~ 1)
+const PASS4='VIVA';   // 4일차 문제의 답 (F IV E = 5, S IX = 6, VI V A)
+// 엔딩 크레딧 (마음대로 고쳐도 돼요. 빈 줄은 '')
+const CREDITS=['2b2t','','','Jackson','???','','Steve','missing since 12/24/2025','','Photos','taken on one walk, after 9:56 PM','','Voice','Steve, played backwards','','Story, photos and voice','the one who walked that road','','','Thank you for reading it out loud.','','He heard you.'];
+const A=window.ASSETS||{};
+const IMG=id=>A[id]||`assets/game/${id}.jpg`;
+const KEY='malkkeum.v5';
+const $=(s,r=document)=>r.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms/(window.FAST||1)));
+const show=id=>{for(const s of $('#os').children)s.classList.toggle('show',s.id===id);$('#dev').hidden=!['pw','prep','guide'].includes(id)};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fresh=()=>({tr:0,chatKo:0,done:{},talk:{},unr:{},got:[],part:{},junk:{},ans:{},dates:{},extra:{},lang:'',me:null,day:1,nextAt:0,opened:{},mail:[],read:{},sent:[],fired:{},replied:0});
+let st=(()=>{try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return fresh()}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const PRE={};for(const id of [...Array(22)].map((_,i)=>'p'+String(i+1).padStart(2,'0')).concat(['p13a','p13b','p13c','eye','playground','crash','face','grin','jdp','frame'])){const im=new Image();im.src=IMG(id);PRE[id]=im}
+
+/* ===== 말 (영어 / 한국어) ===== */
+const TX={
+en:{
+  prep:'Before you start\n\n—  your phone\n—  a mirror\n—  a Bible\n—  a safe place\n\nSit next to a window.',begin:'Begin',
+  formT:'User Information',formP:'Please enter your information to finish setting up Windows.',fName:'User name:',fPhone:'Phone number:',fMail:'E-mail address:',fAddr:'Home address:',next:'Next',formE:'Please fill in all fields.',
+  pics:'My Pictures',bin:'Recycle Bin',oe:'Outlook Express',newPics:n=>`${n} new pictures`,wiz:'Scanner and Camera Wizard',newMail:'You have new e-mail.',
+  viewer:'Windows Picture and Fax Viewer',np:'Notepad',
+  inbox:'Inbox',outbox:'Outbox',sent:'Sent Items',deleted:'Deleted Items',drafts:'Drafts',local:'Local Folders',folders:'Folders',
+  from:'From',to:'To',subj:'Subject',recv:'Received',
+  tb:['Create Mail','Reply','Reply All','Forward','Print','Delete','Send/Recv','Addresses','Find'],send:'Send',
+  nextIn:h=>`He comes back at 4:44 ${h}`,ready:d=>`Day ${d}`,objects:n=>`${n} objects`,empty:'Empty the Recycle Bin',
+  deny:'This location is not available.\nAccess is denied.',logoff:'Are you sure you want to log off?',
+  menu:['File','Edit','View','Favorites','Tools','Help'],taken:'Date Taken',folder:'File Folder',
+  checkPhone:'Check your phone.'
+},
+ko:{
+  prep:'시작하기 전에\n\n—  휴대폰\n—  거울\n—  성경책\n—  안전한 장소\n\n창문 옆자리에서 시작하십시오.',begin:'시작',
+  formT:'사용자 정보',formP:'Windows 설정을 마치려면 정보를 입력하십시오.',fName:'사용자 이름:',fPhone:'휴대폰 번호:',fMail:'전자 메일 주소:',fAddr:'집 주소:',next:'다음',formE:'모든 칸을 입력하십시오.',
+  pics:'내 그림',bin:'휴지통',oe:'Outlook Express',newPics:n=>`새 사진 ${n}장`,wiz:'스캐너 및 카메라 마법사',newMail:'새 전자 메일이 있습니다.',
+  viewer:'Windows 사진 및 팩스 뷰어',np:'메모장',
+  inbox:'받은 편지함',outbox:'보낼 편지함',sent:'보낸 편지함',deleted:'지운 편지함',drafts:'임시 보관함',local:'로컬 폴더',folders:'폴더',
+  from:'보낸 사람',to:'받는 사람',subj:'제목',recv:'받은 날짜',
+  tb:['새 메일','회신','전체 회신','전달','인쇄','삭제','보내기/받기','주소','찾기'],send:'보내기',
+  nextIn:h=>`${h==='AM'?'새벽':'오후'} 4시 44분에 다시 와`,ready:d=>`${d}일차`,objects:n=>`개체 ${n}개`,empty:'휴지통 비우기',
+  deny:'이 위치를 사용할 수 없습니다.\n액세스가 거부되었습니다.',logoff:'로그오프하시겠습니까?',
+  menu:['파일(F)','편집(E)','보기(V)','즐겨찾기(A)','도구(T)','도움말(H)'],taken:'찍은 날짜',folder:'파일 폴더',
+  checkPhone:'휴대폰을 확인해 보세요.'
+}};
+const T=k=>TX[st.lang||'en'][k];
+const KO=()=>st.lang==='ko';
+// 화면에 처음부터 있는 글자 바꾸기
+const DOMKO={'To begin, click your user name':'시작하려면 사용자 이름을 클릭하십시오','Turn off computer':'컴퓨터 끄기','After you log on, you can add or change accounts.':'로그온한 후 계정을 추가하거나 변경할 수 있습니다.','Just go to Control Panel and click User Accounts.':'제어판에서 사용자 계정을 클릭하십시오.','welcome':'시작합니다','start':'시작','Log Off':'로그오프','Turn Off Computer':'컴퓨터 끄기','My Documents':'내 문서','My Recent Documents':'최근 문서','My Pictures':'내 그림','My Music':'내 음악','My Computer':'내 컴퓨터','Control Panel':'제어판','Printers and Faxes':'프린터 및 팩스','Help and Support':'도움말 및 지원','Search':'검색','Run...':'실행...','All Programs':'모든 프로그램','Internet':'인터넷','E-mail':'전자 메일','Notepad':'메모장','Paint':'그림판','Sound Recorder':'녹음기','New Folder':'내 그림','Click to turn on the computer':'클릭해서 컴퓨터를 켜세요'};
+let domOrig=null;
+function applyLang(){
+  const w=document.createTreeWalker($('#os'),NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  if(!domOrig)domOrig=new Map(ns.map(n=>[n,n.nodeValue]));
+  for(const n of ns){const o=domOrig.get(n)??n.nodeValue,k=o.trim();n.nodeValue=KO()&&DOMKO[k]?o.replace(k,DOMKO[k]):o}
+}
+
+/* ===== 사람, 메일 ===== */
+const NAME={j:()=>KO()?'지우':'Jackson',m:()=>KO()?'민서':'Steve',mom:()=>st.fake?'Jackson':'Mom',bro:()=>'Tommy',ad:()=>'Lucky Prize',pz:()=>'Pizza Town',sh:()=>'Super Shop'};
+const ME=()=>st.me||{name:'Owner',phone:'',email:'',addr:''};
+const UN=()=>ME().name||'Owner';
+function setName(){document.querySelectorAll('#wuser,.smh').forEach(el=>{const nm=el.classList.contains('smh')&&st.fake&&st.day>=7?'Jackson':UN();for(const n of el.childNodes)if(n.nodeType===3&&n.nodeValue.trim())n.nodeValue=nm})}
+// 이야기 메시지. f 보낸 사람, l 은 [영어, 한국어, 떨림] 줄들
+const tm=()=>(st.t_j1b||'').split(' ').slice(1).join(' ')||nowStr();
+const lastMe=()=>(st.talk.j||[]).filter(c=>c.me).at(-1)?.t||'';
+const CH={
+  j1:{f:'j',l:()=>[[`hi ${UN()} :)`,`안녕 ${UN()} :)`],...(st.blocked?[["you can't block me.",'너는 날 차단 못 해.',1]]:[]),['I got off the bus tonight.','오늘 밤에 버스에서 내렸어.'],["I'm walking to see a friend.",'친구를 만나러 걸어가는 중이야.'],["I'll show you more tomorrow.",'내일 더 보여줄게.']]},
+  j1b:{f:'j',l:()=>[[`it's ${tm()}.`,`지금 ${tm()}이야.`],["you're still up.",'너 아직 안 자네.'],["good. I'm still walking.",'잘됐다. 나도 아직 걷고 있거든.',1]]},
+  j2:{f:'j',l:()=>[['do you know this street?','이 골목 알아?'],['I think you live near here.','너 이 근처에 사는 것 같은데.'],[ME().addr,ME().addr],["that's you, right?",'여기 너 맞지?']]},
+  j2n:{f:'j',l:()=>[[`you read it at ${st.r_j2||nowStr()}.`,`${st.r_j2||nowStr()}에 읽었네.`],["you didn't answer.",'답장은 안 했고.'],["that's okay.",'괜찮아.'],['I know where you live.','네가 어디 사는지 아니까.',1]]},
+  j2y:{f:'j',l:()=>{const r=lastMe();return [[`"${r}"`,`"${r}"`],['thank you.','고마워.'],["I'm saving this.",'잘 간직할게.',1]]}},
+  j3:{f:'j',l:()=>[["I didn't look under the cover.",'나는 덮개 밑을 안 봤어.'],['Steve did.','스티브는 봤어.'],['Steve deleted a mail.','스티브가 메일을 하나 지웠어.'],['did you find it?','찾았어?']]},
+  j3b:{f:'j',l:()=>[['you opened it.','열었네.'],['Steve opened it too.','스티브도 열었어.'],['that was his last night.','그게 스티브의 마지막 밤이었어.',1]]},
+  m4:{f:'m',l:()=>[['RUN','도망쳐',1]]},
+  j4:{f:'j',l:()=>[['why are you running?','왜 도망쳐?'],["I'm not even close yet.",'나 아직 가까이 가지도 않았는데.']]},
+  j4b:{f:'j',l:()=>[['viva.','viva.'],['it means alive.','살아 있다는 뜻이야.'],['you are.','너는 살아 있어.',1],['for now.','아직은.',1]]},
+  j5a:{f:'j',l:()=>[['I can see the buildings now.','이제 건물이 보여.'],['so many windows.','창문이 정말 많네.'],['I only need one.','나는 하나만 있으면 돼.'],[ME().addr,ME().addr]]},
+  j5:{f:'j',l:()=>[['is this you?','이거 너야?',1],['you are sitting next to a window right now.','너 지금 창문 옆에 앉아 있잖아.',1],["don't look outside.",'밖을 보지 마.',1]]},
+  j6:{f:'j',l:()=>[['turn around and look in your mirror.','뒤돌아서 거울을 봐.',1],['are you alone?','너 혼자야?',1]]},
+  jr:{f:'j',l:()=>[['you answered :)','답장했네 :)'],["now I know you're awake.",'이제 네가 깨어 있는 걸 알았어.']]}
+};
+// 쓸데없는 메시지. [기다리는 초, 보낸 사람, 영어, 한국어]. 안 읽어도 하루는 끝남
+const JUNK=[
+  [[13,'mom','did you eat dinner?','저녁 먹었어?'],[3,'mom','there is soup in the fridge.','냉장고에 국 있어.'],[4,'mom',"we will be at grandma's all week. lock the door, okay?",'우리는 일주일 내내 할머니 집에 있을 거야. 문 잘 잠가, 알았지?'],[20,'bro',"grandma's wifi is so slow",'할머니 집 와이파이 개느려'],[3,'bro',"don't touch my ice cream",'내 아이스크림 건들지 마'],[22,'ad','CONGRATULATIONS! You are visitor number 1,000,000!','축하합니다! 1,000,000번째 방문자입니다!'],[3,'ad','Click here to win a FREE PHONE!!!','여기를 누르고 공짜 휴대폰을 받으세요!!!']],
+  [[12,'bro','did you eat my ice cream','내 아이스크림 먹었지'],[3,'bro','I counted them','개수 세어 놨거든'],[18,'mom','grandma says hi.','할머니가 안부 전해 달래.'],[3,'mom','did you lock the door?','문 잠갔어?'],[20,'ad','You did not take your FREE PHONE!','공짜 휴대폰을 아직 안 받으셨어요!'],[3,'ad','Only 3 minutes left!!!','3분밖에 안 남았어요!!!']],
+  [[12,'mom','eat some fruit.','과일 좀 먹어.'],[3,'mom','chips are not dinner.','과자는 저녁밥이 아니야.'],[18,'ad','Are you tired? Try the SUPER SLEEP PILLOW!','피곤하세요? 슈퍼 꿀잠 베개를 써 보세요!'],[22,'bro','I beat the game','나 그 게임 깼다'],[3,'bro','you are bad at it lol','넌 못하잖아 ㅋㅋ']],
+  [[10,'ad','SALE! Running shoes 70% OFF!!!','세일! 운동화 70% 할인!!!'],[12,'mom','why are you online so late?','왜 이렇게 늦게까지 접속해 있어?'],[3,'mom','go to bed.','얼른 자.'],[25,'bro','your friend added me','네 친구가 나 친구 추가했어'],[4,'bro','who is Jackson','잭슨이 누구야']],
+  [[10,'ad','New curtains! Buy 1, get 1 FREE!','새 커튼! 하나 사면 하나 공짜!'],[12,'mom','your friend Jackson is so polite.','네 친구 잭슨은 참 예의 바르더라.'],[4,'mom','he asked when we are coming home.','우리가 언제 집에 오는지 물어봤어.'],[18,'bro','mom told him we come back on sunday lol','엄마가 우리 일요일에 온다고 말해 줬어 ㅋㅋ']],
+  [[9,'bro','mom lost her phone at the store','엄마 마트에서 폰 잃어버렸어'],[3,'bro','she is SO mad','완전 화남'],[10,'ad','Need a new lock? Call us today!!!','새 자물쇠가 필요하세요? 오늘 전화 주세요!!!']],
+  []
+];
+// 메일함: 광고, 엄마, 동생. s 제목 [영어, 한국어]
+const MAILS={
+  a1:{day:1,f:'ad',s:['YOU WON!!!','당첨!!!'],b:()=>"Dear Lucky Winner,\n\nYou won 1,000,000 dollars!\n\nTo get your money, just send us 20 dollars.\n\nThis is 100% real.",k:()=>'행운의 당첨자님께,\n\n1,000,000달러에 당첨되셨습니다!\n\n돈을 받으시려면 20달러만 보내 주세요.\n\n이건 100% 진짜입니다.'},
+  a2:{day:1,f:'mom',s:['soup','국'],b:()=>"1. Take the soup out.\n2. Make it hot.\n3. Turn off the fire!!!\n\nDid you turn off the fire?\n\nLove,\nMom",k:()=>'1. 국을 꺼낸다.\n2. 데운다.\n3. 불을 끈다!!!\n\n불 껐어?\n\n사랑해,\n엄마가'},
+  b1:{day:2,f:'bro',s:['Fwd: Fwd: Fwd: DO NOT DELETE','전달: 전달: 전달: 지우지 마시오'],b:()=>"Send this mail to 10 people.\nIf you don't, you will have bad luck for 7 days.\n\nsorry I had to send it to someone",k:()=>'이 메일을 10명에게 보내세요.\n안 보내면 7일 동안 운이 나쁩니다.\n\n미안 누구한테든 보내야 했어'},
+  b2:{day:2,f:'sh',s:['Lose 10 kg in 3 days!','3일 만에 10kg 빼기!'],b:()=>"Doctors hate this!\n\nEat one magic bean every day.\nOnly 99 dollars for one bean.",k:()=>'의사들이 싫어합니다!\n\n하루에 마법 콩 한 알만 드세요.\n콩 한 알에 단돈 99달러.'},
+  c1:{day:3,f:'mom',s:['photo of the dog','강아지 사진'],b:()=>"Look at grandma's dog!\nI put the photo in this mail.\n\nDid it work?\n\nLove,\nMom",k:()=>'할머니네 강아지 좀 봐!\n이 메일에 사진을 넣었어.\n\n잘 갔어?\n\n사랑해,\n엄마가'},
+  c2:{day:3,f:'bro',s:['homework','숙제'],b:()=>"can you do my homework\nI will give you 3 dollars\n\nok 4 dollars",k:()=>'내 숙제 좀 해 줘\n3달러 줄게\n\n알았어 4달러'},
+  d1:{day:4,f:'sh',s:['Your new shoes are waiting','새 신발이 기다려요'],b:()=>"Run faster! Run longer!\n\nToday only: 70% off.\n\nYou will need them.",k:()=>'더 빨리! 더 오래 달리세요!\n\n오늘만 70% 할인.\n\n필요하게 될 거예요.'},
+  d2:{day:4,f:'mom',s:['how do I stop the ads','광고는 어떻게 멈추니'],b:()=>"I won a free phone.\nNow I get 50 mails a day.\n\nPlease help.\n\nLove,\nMom",k:()=>'공짜 휴대폰에 당첨됐는데\n그 뒤로 메일이 하루에 50통씩 와.\n\n도와줘.\n\n사랑해,\n엄마가'},
+  e1:{day:5,f:'pz',s:['Thank you for your order','주문해 주셔서 감사합니다'],b:()=>`1 large cheese pizza\n1 cola\n\nName: Jackson\nTo: ${ME().addr}\n\nNote: leave it at the door. I will be there.`,k:()=>`치즈 피자 큰 것 1개\n콜라 1개\n\n이름: 잭슨\n주소: ${ME().addr}\n\n메모: 문 앞에 두세요. 제가 거기 있을 거예요.`},
+  f1:{day:6,f:'mom',s:['my phone is gone','휴대폰을 잃어버렸어'],b:()=>"I'm writing on grandma's computer.\nI lost my phone at the store.\n\nIf you need me, ask Tommy.\n\nLove,\nMom",k:()=>'할머니 컴퓨터로 쓰는 중이야.\n마트에서 휴대폰을 잃어버렸어.\n\n할 말 있으면 토미한테 해.\n\n사랑해,\n엄마가'},
+  f2:{day:6,f:'ad',s:['LAST CHANCE!!!','마지막 기회!!!'],b:()=>"This is your last chance!\n\n(We say this every day.)",k:()=>'마지막 기회입니다!\n\n(매일 이렇게 말해요.)'},
+  g1:{day:7,f:'pz',s:['About your pizza','피자 배달 안내'],b:()=>"Hello,\n\nOur driver came to your door.\nA man was already standing there.\n\nHe said he lives with you.\nSo we gave it to him.\n\nEnjoy your pizza!",k:()=>'안녕하세요,\n\n배달 기사가 문 앞까지 갔습니다.\n어떤 남자가 이미 서 있었습니다.\n\n같이 사는 사람이라고 해서\n그분께 드렸습니다.\n\n맛있게 드세요!'}
+};
+// 지운 편지함: 예전에 Steve 에게 똑같이 왔던 메일들
+const OLD=[
+  {f:'j',to:'steve',k:()=>`안녕 스티브 :)\n오늘 밤에 버스에서 내렸어.\n친구를 만나러 걸어가는 중이야.\n\n내일 더 보여줄게.`,date:'12/18/2025 9:56 PM',s:['tonight','오늘 밤'],b:()=>KO()?'안녕 민서 :)\n오늘 밤에 산책 나왔어.\n여기 불빛 진짜 예쁘다.\n\n내일 더 보여줄게.':"hi Steve :)\nI got off the bus tonight.\nI'm walking to see a friend.\n\nI'll show you more tomorrow."},
+  {f:'j',to:'steve',k:()=>`이 골목 알아?\n너 이 근처에 사는 것 같은데.\n\n1101호\n\n여기 너 맞지?`,date:'12/19/2025 9:57 PM',s:['this street','이 골목'],b:()=>KO()?'이 골목 알아?\n너 이 근처 사는 것 같던데.\n\n1101호\n\n여기 맞지?':"Do you know this street?\nI think you live near here.\n\nUnit 1101\n\nThat's you, right?"},
+  {day:3,f:'m',to:'steve',k:()=>`잠긴 폴더 안에 넣어 뒀어.\n비밀번호는 녹음 파일 안에 있어.\n\n소리가 이상할 거야.\n거꾸로 뒤집어.\n\n그 사람이 이걸 보게 하지 마.`,date:'12/24/2025 9:58 PM',s:['if you find this','이걸 발견했다면'],att:'steve.wav',b:()=>"I put it in a locked folder.\nThe password is in the sound file.\n\nIt sounds wrong.\nTurn it around.\n\nDon't let him see this."},
+  {f:'j',to:'steve',k:()=>`나 너네 집 문 앞이야.\n1101호`,date:'12/24/2025 9:59 PM',s:['',''],b:()=>KO()?'나 너네 집 문 앞이야.\n1101호':"I'm at your door.\nUnit 1101"}
+];
+// 휴지통
+const BIN=[
+  {day:1,name:'steve.txt',doc:()=>KO()?'지금 이 컴퓨터 쓰는 사람한테.\n\n지우한테 답장하지 마.\n주소 알려주지 마.\n\n나는 알려줬어.':"To whoever is using this computer now.\n\nDon't answer Jackson.\nDon't give your address.\n\nI gave mine."},
+  {day:2,name:'do not answer.txt',doc:()=>"If you answer, he keeps your words.\nIf you don't answer, he counts the minutes.\n\nI tried both.\n"},
+  {day:3,name:'IMG_0000.jpg',img:'playground'},
+  {day:4,name:'steve_run.txt',doc:()=>"I ran.\nHe didn't.\n\nHe only walks.\nHe is always closer.\n"},
+  {day:5,name:'steve_last.txt',doc:()=>KO()?'밤 10시야.\n누가 문을 두드려.\n메일에는 지우라고 왔어.\n\n안 열 거야. 절대 안\n':"It's 10 PM.\nSomeone is knocking.\nThe message says it's Jackson.\n\nI'm not opening it. I will never\n"},
+  {day:6,name:'chat_log.txt',doc:()=>"12/24/2025\n\nJackson: hi Steve.\nJackson: are you home?\nSteve: no\nJackson: I know.\nJackson: me too.\nJackson: I pressed 11.\nJackson: 1\nJackson: 2\nJackson: 3\nSteve: stop\nJackson: 4\nJackson: 5\nJackson: 6\nJackson: 7\nSteve: please\nJackson: 8\nJackson: 9\nJackson: 10\nJackson: 11\nJackson: open the door.\nSteve: no\nSteve: no\nSteve: no\nJackson: the door is already open.\n"}
+];
+const BINKO={
+  'steve.txt':'지금 이 컴퓨터를 쓰는 사람에게.\n\n잭슨에게 답장하지 마.\n주소를 알려주지 마.\n\n나는 알려줬어.',
+  'do not answer.txt':'답장하면 네 말을 간직해.\n답장을 안 하면 몇 분이 지났는지 세.\n\n나는 둘 다 해 봤어.\n',
+  'steve_run.txt':'나는 뛰었어.\n그 사람은 안 뛰었어.\n\n그냥 걷기만 해.\n그런데 늘 더 가까이 와 있어.\n',
+  'steve_last.txt':'밤 10시야.\n누가 문을 두드려.\n메시지에는 잭슨이래.\n\n안 열 거야. 절대 안\n',
+  'chat_log.txt':'12/24/2025\n\n잭슨: 안녕 스티브.\n잭슨: 집에 있어?\n스티브: 아니\n잭슨: 알아.\n잭슨: 나도.\n잭슨: 11층 눌렀어.\n잭슨: 1\n잭슨: 2\n잭슨: 3\n스티브: 그만해\n잭슨: 4\n잭슨: 5\n잭슨: 6\n잭슨: 7\n스티브: 제발\n잭슨: 8\n잭슨: 9\n잭슨: 10\n잭슨: 11\n잭슨: 문 열어.\n스티브: 싫어\n스티브: 싫어\n스티브: 싫어\n잭슨: 문은 이미 열려 있어.\n'
+};
+// 하루마다 오는 사진과 메일
+const DAYS=[
+  {pics:['p01','p02','p03'],on:{p02:[['j1',4000]],p05:[['j1b',5000]]},need:['j1','j1b'],seq:'s1'},
+  {pics:['p04'],on:{p04:[['j2',3500]]},need:['j2'],seq:'s2'},
+  {pics:['p08'],zip:['p06','p07'],on:{p08:[['j3',4000]],p07:[['j3b',4500]]},flash:{p07:1},need:['j3','j3b']},
+  {pics:['p09'],on:{p09:[['m4',4000]]},need:['m4','j4','j4b'],seq:'s4b'},
+  {pics:['p12'],on:{p12:[['j5a',4000]]},need:['j5a','j5'],seq:'s5'},
+  {pics:['p14'],on:{},need:['j6'],seq:'s6',end:'crash'},
+  {pics:[],on:{},need:[],seq:'s7'}
+];
+const PH={p01:'215611',p02:'215614',p03:'215621',p04:'215630',p05:'215638',p06:'215648',p07:'215650',p08:'215656',p09:'215657',p10:'215705',p11:'215708',p12:'215721',p13:'215741',p14:'215748',p15:'215752',p16:'215815',p17:'215819',p18:'215828',p19:'215919'};
+const ZIPN={p06:['IMG_20251224_215102.jpg','12/24/2025  9:51 PM'],p07:['IMG_20251224_215106.jpg','12/24/2025  9:51 PM']};
+const dayOf=id=>DAYS.findIndex(d=>d.pics.includes(id))+1;
+const nightOf=id=>{const d=new Date(st.dates[dayOf(id)]||Date.now());if(d.getHours()<22)d.setDate(d.getDate()-1);return d};
+const z2=n=>String(n).padStart(2,'0');
+const pname=id=>{if(ZIPN[id])return ZIPN[id][0];if(st.extra[id])return st.extra[id].name;const d=nightOf(id);return `IMG_${d.getFullYear()}${z2(d.getMonth()+1)}${z2(d.getDate())}_${PH[id]}.jpg`};
+const ptime=id=>{if(ZIPN[id])return ZIPN[id][1];if(st.extra[id])return st.extra[id].taken;const d=nightOf(id),t=PH[id];return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}  ${+t.slice(0,2)-12}:${t.slice(2,4)} PM`};
+const myPics=()=>DAYS.slice(0,st.day).flatMap((d,i)=>[...d.pics,...Object.keys(st.extra).filter(k=>st.extra[k].day===i+1&&!d.pics.includes(k))]);
+const today=()=>DAYS[st.day-1];
+
+/* ===== 소리 ===== */
+let AC,master,NB;
+function audioInit(){
+  if(AC)return;
+  try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.7;master.connect(AC.destination);
+    const len=AC.sampleRate*2;NB=AC.createBuffer(1,len,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}catch(e){AC=null}
+  bgmInit();
+}
+// 배경음악: mute() 로 조용해지는 장면, 놀래키는 장면, 녹음을 듣거나 말하는 동안에는 바로 끊기고, 끝나면 천천히 돌아옴
+let bg=null;
+function bgmInit(){
+  if(bg)return;bg=new Audio(encodeURI(BGM));bg.preload='auto';bg.volume=0;
+  bg.onended=()=>{bg.load();bg.play().catch(()=>{})};   // 끝나면 처음부터
+  setInterval(bgmTick,100);
+}
+function bgmWant(){
+  if($('#cred').classList.contains('on'))return 1;
+  if(!AC||ending&&$('#blank').classList.contains('show')||recNow||document.querySelector('#js.on,#tiny,.rdw,body.frz'))return 0;
+  if(!$('#desk').classList.contains('show')&&!($('#end').classList.contains('show')&&!$('#ewait').hidden))return 0;
+  return master.gain.value>.6?1:0;
+}
+function bgmTick(){
+  const on=bgmWant(),v=on?Math.min(BGM_VOL,bg.volume+BGM_VOL/35):0;   // 3.5초에 걸쳐 돌아옴
+  if(on&&bg.paused)bg.play().catch(()=>{});
+  bg.volume=v;if(!on&&!bg.paused)bg.pause();
+}
+function tone(f,d,type='sine',v=.08,when=0){if(!AC)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}
+function noise(d,f,v=.2,when=0){if(!AC)return;const t=AC.currentTime+when,s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;bp.type='bandpass';bp.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp).connect(g).connect(master);s.start(t,Math.random());s.stop(t+d+.05)}
+const clk=()=>noise(.03,2500,.3);
+const ding=()=>{tone(1320,.5,'sine',.08);tone(660,.6,'sine',.05)};
+const errs=()=>{tone(440,.35,'triangle',.1);tone(330,.45,'triangle',.08,.08)};
+const startup=()=>[[392,0],[523,.18],[659,.36],[784,.54],[523,.9]].forEach(([f,w])=>{tone(f,1.6,'sine',.07,w);tone(f*2,1.2,'triangle',.02,w)});
+const mailDing=()=>{tone(1568,.35,'sine',.09);tone(2093,.5,'sine',.07,.13)};
+// 노크: 나무 문을 주먹으로 두드리는 소리. 다른 소리가 다 꺼져도 들리게 master 를 거치지 않음
+// n 번, gap 초 간격, v 크기, hard 면 쾅쾅
+function knock(n=3,gap=.42,v=.7,hard=0){
+  if(!AC)return 0;
+  const out=AC.createGain();out.gain.value=v;const pan=AC.createStereoPanner?AC.createStereoPanner():null;
+  // 문 너머 복도 울림
+  const dl=AC.createDelay(),fb=AC.createGain(),lp=AC.createBiquadFilter();dl.delayTime.value=.083;fb.gain.value=.28;lp.type='lowpass';lp.frequency.value=900;
+  out.connect(dl);dl.connect(lp).connect(fb).connect(dl);
+  if(pan){pan.pan.value=-.35;out.connect(pan).connect(AC.destination);fb.connect(pan)}else{out.connect(AC.destination);fb.connect(AC.destination)}
+  let t=AC.currentTime+.05;
+  for(let i=0;i<n;i++){
+    const a=(hard?1:.75+Math.random()*.25)*(i===n-1&&!hard?.85:1);
+    // 몸통 (낮게 쿵)
+    const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(hard?150:125,t);o.frequency.exponentialRampToValueAtTime(hard?55:70,t+.09);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+(hard?.3:.2));o.connect(g).connect(out);o.start(t);o.stop(t+.35);
+    // 나무판 울림
+    const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g2=AC.createGain();s.buffer=NB;bp.type='bandpass';bp.frequency.value=(hard?260:320)+Math.random()*60;bp.Q.value=4;
+    g2.gain.setValueAtTime(a*1.6,t);g2.gain.exponentialRampToValueAtTime(.001,t+(hard?.16:.09));s.connect(bp).connect(g2).connect(out);s.start(t,Math.random());s.stop(t+.2);
+    // 손마디가 닿는 딱
+    const s2=AC.createBufferSource(),hp=AC.createBiquadFilter(),g3=AC.createGain();s2.buffer=NB;hp.type='highpass';hp.frequency.value=1800;
+    g3.gain.setValueAtTime(a*.35,t);g3.gain.exponentialRampToValueAtTime(.001,t+.018);s2.connect(hp).connect(g3).connect(out);s2.start(t,Math.random());s2.stop(t+.03);
+    t+=gap*(hard?.8+Math.random()*.4:.9+Math.random()*.2);
+  }
+  return (t-AC.currentTime)*1000;
+}
+// 창문: 손가락 끝으로 유리를 톡톡. 유리가 짧게 울리고 창틀이 살짝 떨림. 오른쪽에서 들림
+function windowTap(n=3,gap=.5,v=.6){
+  if(!AC)return 0;
+  const out=AC.createGain();out.gain.value=v*1.7;const pan=AC.createStereoPanner?AC.createStereoPanner():null;
+  if(pan){pan.pan.value=.45;out.connect(pan).connect(AC.destination)}else out.connect(AC.destination);
+  let t=AC.currentTime+.05;
+  for(let i=0;i<n;i++){
+    const a=.7+Math.random()*.3;
+    // 유리 울림 (높고 짧은 맑은 소리 몇 개)
+    for(const f of [2350,3720,5130]){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*(1+(Math.random()-.5)*.02);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*(f<3000?.22:.1),t+.002);g.gain.exponentialRampToValueAtTime(.0005,t+(f<3000?.16:.08));o.connect(g).connect(out);o.start(t);o.stop(t+.2)}
+    // 손끝이 닿는 톡
+    const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g2=AC.createGain();s.buffer=NB;bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=1.5;
+    g2.gain.setValueAtTime(a*.9,t);g2.gain.exponentialRampToValueAtTime(.001,t+.025);s.connect(bp).connect(g2).connect(out);s.start(t,Math.random());s.stop(t+.04);
+    // 창틀이 덜컹
+    const s2=AC.createBufferSource(),lp=AC.createBiquadFilter(),g3=AC.createGain();s2.buffer=NB;lp.type='bandpass';lp.frequency.value=420;lp.Q.value=6;
+    g3.gain.setValueAtTime(a*.35,t+.004);g3.gain.exponentialRampToValueAtTime(.001,t+.09);s2.connect(lp).connect(g3).connect(out);s2.start(t,Math.random());s2.stop(t+.12);
+    t+=gap*(.85+Math.random()*.3);
+  }
+  return (t-AC.currentTime)*1000;
+}
+// 발소리: 구두 굽이 딱딱한 바닥에 닿는 소리. v0 에서 v1 로 커지면 다가오는 것. pan 은 -1 왼쪽 ~ 1 오른쪽
+// run 이면 빠르고 가벼운 운동화 소리 (풀밭)
+function steps(n=8,gap=.62,v0=.15,v1=.6,pan=-.3,run=0){
+  if(!AC)return 0;
+  const out=AC.createGain();out.gain.value=1.8;const pn=AC.createStereoPanner?AC.createStereoPanner():null;
+  const dl=AC.createDelay(),fb=AC.createGain(),lp=AC.createBiquadFilter();dl.delayTime.value=.11;fb.gain.value=run?0:.22;lp.type='lowpass';lp.frequency.value=700;
+  out.connect(dl);dl.connect(lp).connect(fb).connect(dl);
+  if(pn){pn.pan.value=pan;out.connect(pn).connect(AC.destination);fb.connect(pn)}else{out.connect(AC.destination);fb.connect(AC.destination)}
+  let t=AC.currentTime+.05;
+  for(let i=0;i<n;i++){
+    const a=(v0+(v1-v0)*(n>1?i/(n-1):1))*(i%2?.85:1)*(.9+Math.random()*.2);
+    if(run){
+      // 풀과 흙을 밟는 사각
+      const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;bp.type='bandpass';bp.frequency.value=900+Math.random()*700;bp.Q.value=.8;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.12);s.connect(bp).connect(g).connect(out);s.start(t,Math.random());s.stop(t+.15);
+      const o=AC.createOscillator(),g2=AC.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(45,t+.06);g2.gain.setValueAtTime(a*.8,t);g2.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g2).connect(out);o.start(t);o.stop(t+.1);
+    }else{
+      // 굽 (딱) + 앞꿈치 (툭)
+      for(const [dt,f,q,d,m] of [[0,1900,3,.035,1],[.085,700,1.2,.06,.55]]){
+        const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;bp.type='bandpass';bp.frequency.value=f*(.9+Math.random()*.2);bp.Q.value=q;
+        g.gain.setValueAtTime(a*m*1.4,t+dt);g.gain.exponentialRampToValueAtTime(.001,t+dt+d);s.connect(bp).connect(g).connect(out);s.start(t+dt,Math.random());s.stop(t+dt+d+.02);
+      }
+      const o=AC.createOscillator(),g2=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(60,t+.05);g2.gain.setValueAtTime(a*.6,t);g2.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g2).connect(out);o.start(t);o.stop(t+.1);
+    }
+    t+=gap*(.93+Math.random()*.14);
+  }
+  return (t-AC.currentTime)*1000;
+}
+// 숨소리: 바로 귀 옆에서 들이쉬고 내쉬는 소리. master 를 안 거침
+// 돌려주는 것: {vol(x,초), stop()}. fast 면 숨이 가쁨
+function breathe(v=.4,pan=0,fast=0){
+  const no={vol(){},stop(){}};if(!AC)return no;
+  const out=AC.createGain();out.gain.value=v*2.5;const pn=AC.createStereoPanner?AC.createStereoPanner():null;
+  if(pn){pn.pan.value=pan;out.connect(pn).connect(AC.destination)}else out.connect(AC.destination);
+  let on=true,next=AC.currentTime+.1,tm;
+  const part=(t,d,f,q,peak,up)=>{
+    const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),hp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;
+    bp.type='bandpass';bp.frequency.setValueAtTime(f,t);bp.frequency.linearRampToValueAtTime(f*(up?1.15:.8),t+d);bp.Q.value=q;hp.type='highpass';hp.frequency.value=280;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+d*(up?.55:.25));g.gain.linearRampToValueAtTime(peak*.6,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);
+    s.connect(bp).connect(hp).connect(g).connect(out);s.start(t,Math.random());s.stop(t+d+.05);
+  };
+  const loop=()=>{
+    if(!on)return;
+    while(next<AC.currentTime+1.5){
+      const k=fast?.45:1,j=.9+Math.random()*.2;
+      part(next,1.05*k*j,1750,1.1,fast?.55:.32,1);            // 들이쉼
+      part(next+(1.05+.22)*k*j,1.45*k*j,950,.8,fast?.9:.6,0); // 내쉼
+      next+=(1.05+.22+1.45+(fast?.05:.75+Math.random()*.5))*k*j;
+    }
+    tm=setTimeout(loop,300);
+  };
+  loop();
+  return{vol(x,sec=1){out.gain.cancelScheduledValues(AC.currentTime);out.gain.setValueAtTime(out.gain.value,AC.currentTime);out.gain.linearRampToValueAtTime(x*2.5,AC.currentTime+sec)},
+    stop(sec=.05){on=false;clearTimeout(tm);const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+sec);setTimeout(()=>out.disconnect(),sec*1000+200)}};
+}
+// 사람 비명: 목이 찢어지는 '아악!'. 떨림은 거의 없고 음이 높게 딱 붙어 있다가 갈라짐
+// far 면 조금 떨어진 곳 (살짝 먹먹하게만). cut 이면 끝이 뚝 끊김. master 를 안 거침
+function yell(dur=1.8,v=.5,far=1,pan=0,cut=0){
+  if(!AC)return 0;
+  const t=AC.currentTime+.05,out=AC.createGain();out.gain.value=v;const pn=AC.createStereoPanner?AC.createStereoPanner():null;
+  let end=out;
+  if(far){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;out.connect(lp);end=lp;
+    const dl=AC.createDelay(),fb=AC.createGain();dl.delayTime.value=.06;fb.gain.value=.15;lp.connect(dl);dl.connect(fb).connect(dl);fb.connect(pn||AC.destination)}
+  if(pn){pn.pan.value=pan;end.connect(pn).connect(AC.destination)}else end.connect(AC.destination);
+  // 성대: 하나의 톱니파, 아주 잘게 흔들리는 음 (사람 목의 거칠음)
+  const o=AC.createOscillator();o.type='sawtooth';const f0=880+Math.random()*90,N=Math.ceil(dur*120),cv=new Float32Array(N);
+  for(let k=0;k<N;k++){const x=k/N;let f=x<.06?f0*(.7+x/.06*.3):x<.8?f0*(1+.04*x):f0*(1.02-(x-.8)*1.6);
+    if(x>.55&&x<.62)f*=1.22; // 목이 갈라지며 확 뜀
+    cv[k]=f*(1+(Math.random()-.5)*.025)}
+  o.frequency.setValueCurveAtTime(cv,t,dur);o.start(t);o.stop(t+dur+.02);
+  // 거친 숨이 섞임
+  const ns=AC.createBufferSource(),nb=AC.createBiquadFilter(),ng=AC.createGain();ns.buffer=NB;ns.loop=true;nb.type='highpass';nb.frequency.value=1200;ng.gain.value=.25;ns.connect(nb).connect(ng);ns.start(t,Math.random());ns.stop(t+dur);
+  // 찢어지는 목소리
+  const pre=AC.createGain();pre.gain.value=1;o.connect(pre);ng.connect(pre);
+  const ws=AC.createWaveShaper(),c2=new Float32Array(1024);for(let k=0;k<1024;k++){const x=k/512-1;c2[k]=Math.sign(x)*Math.pow(Math.abs(Math.tanh(x*6)),.8)}ws.curve=c2;ws.oversample='2x';
+  const env=AC.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+.035);env.gain.setValueAtTime(1,t+dur*.55);env.gain.linearRampToValueAtTime(.85,t+dur*.6);env.gain.setValueAtTime(1,t+dur*.62);
+  if(cut){env.gain.setValueAtTime(1,t+dur-.02);env.gain.linearRampToValueAtTime(0,t+dur)}else env.gain.linearRampToValueAtTime(0,t+dur);
+  pre.connect(ws).connect(env);
+  // '아!' 입 모양 (크게 벌린 입, 밝게)
+  for(const [f,q,g] of [[1050,5,1],[1650,7,.75],[3000,8,.5],[4200,9,.25]]){const b=AC.createBiquadFilter(),gg=AC.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;gg.gain.value=g;env.connect(b).connect(gg).connect(out)}
+  return (dur+.3)*1000;
+}
+function mute(ms){if(!AC)return;if(bg){bg.volume=0;bg.pause()}const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(0,t);master.gain.setValueAtTime(.7,t+ms/1000)}
+function buzz(sec){if(!AC)return;const t=AC.currentTime,g=AC.createGain();g.gain.value=.2;g.connect(master);[[110,'square'],[221,'sawtooth']].forEach(([f,ty])=>{const o=AC.createOscillator();o.type=ty;o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+sec)});const s=AC.createBufferSource();s.buffer=NB;s.loop=true;s.loopEnd=.06;s.connect(g);s.start(t);s.stop(t+sec)}
+
+/* ===== 아이콘 ===== */
+const G=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset="1" stop-color="#f1bf45"/></linearGradient><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#7fa9bd"/><stop offset=".3" stop-color="#eef9fd"/><stop offset=".55" stop-color="#c3e0ec"/><stop offset="1" stop-color="#5d879c"/></linearGradient><linearGradient id="grm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb6c8"/><stop offset="1" stop-color="#3e6a7e"/></linearGradient><linearGradient id="gz" x1="0" x2="1"><stop offset="0" stop-color="#9aa3ad"/><stop offset=".5" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8d959e"/></linearGradient><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe6f0"/></linearGradient></defs>`;
+const S=(b,n=48)=>`<svg width="${n}" height="${n}" viewBox="0 0 48 48">${G}${b}</svg>`;
+const PAGE='<path d="M11 4h19l9 9v31H11z" fill="url(#gp)" stroke="#8a95a8"/><path d="M30 4v9h9" fill="#e9eef5" stroke="#8a95a8"/>';
+const BINI='<ellipse cx="24" cy="45" rx="12" ry="2" fill="#0003"/>'+
+ '<path d="M9.5 12h29l-3.6 30.6q-.3 2.4-2.8 2.4H15.9q-2.5 0-2.8-2.4z" fill="url(#gb)" stroke="#3b6579" stroke-width="1.1"/>'+
+ '<g stroke="#4f7d92" stroke-opacity=".45" stroke-width=".8" fill="none"><path d="M14 14l2.4 29M19 14l1.2 29.5M24 14v29.5M29 14l-1.2 29.5M34 14l-2.4 29"/><path d="M11 19q13 2 26 0M11.8 26q12.2 2 24.4 0M12.6 33q11.4 2 22.8 0M13.3 39.5q10.7 1.6 21.4 0"/></g>'+
+ '<path d="M12.6 15l2.7 27" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>'+
+ '<g transform="translate(24 29)" fill="#2f9b3c" stroke="#1c6b27" stroke-width=".5"><path d="M-1.4-6.4h2.8l2.6 4.4 1.5-.9-.9 3.6-3.6-.6 1.5-.9-2.5-4.2z"/><path d="M-1.4-6.4h2.8l2.6 4.4 1.5-.9-.9 3.6-3.6-.6 1.5-.9-2.5-4.2z" transform="rotate(120)"/><path d="M-1.4-6.4h2.8l2.6 4.4 1.5-.9-.9 3.6-3.6-.6 1.5-.9-2.5-4.2z" transform="rotate(240)"/></g>';
+const RIM='<ellipse cx="24" cy="12" rx="14.6" ry="3.8" fill="url(#grm)" stroke="#2c5163"/><ellipse cx="24" cy="12.2" rx="12.4" ry="2.5" fill="#1b3644"/>';
+const PAPER='<path d="M13 12.5l1.5-6.5 4 1.8 2.4-5 4.2 3.6 4.6-2.6 1.3 4.8 4.2-.6-1.6 5z" fill="#fbfbf6" stroke="#9097a3" stroke-width=".9"/><path d="M16 9l3 1.5M22 5.5l1.5 3.5M27.5 6.5l.8 3.4" stroke="#b8bec8" stroke-width=".8"/><path d="M26 12.5l4-7.5 5.5 3-2 4.5z" fill="#fff4b8" stroke="#a39859" stroke-width=".8"/>';
+const ICO={
+  msn:'<circle cx="31" cy="15" r="7" fill="#7cbb2b" stroke="#3f7a12"/><path d="M19 42q0-18 12-18t13 18z" fill="#7cbb2b" stroke="#3f7a12"/><circle cx="18" cy="17" r="8" fill="#5aa5ee" stroke="#1d5fae"/><path d="M4 45q0-19 14-19t14 19z" fill="#5aa5ee" stroke="#1d5fae"/><path d="M13 13q3-4 7-2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>',
+  dir:'<path d="M4 10h15l4 4h21v28H4z" fill="#e2a92c" stroke="#b07d12"/><path d="M4 18h40l-3 24H4z" fill="url(#gf)" stroke="#c38f1c"/><rect x="18" y="24" width="14" height="11" fill="#6fb0ef" stroke="#fff"/>',
+  txt:PAGE+'<path d="M16 19h18M16 24h18M16 29h18M16 34h12" stroke="#7b8aa3" stroke-width="1.5"/>',
+  jpg:PAGE+'<rect x="15" y="18" width="20" height="17" fill="#6fb0ef"/><path d="M15 35q6-9 20-6v6z" fill="#4c9a2a"/>',
+  bin:RIM+BINI,binF:RIM+PAPER+BINI,
+  zip:'<path d="M4 10h15l4 4h21v28H4z" fill="#e2a92c" stroke="#b07d12"/><path d="M4 18h40l-3 24H4z" fill="url(#gf)" stroke="#c38f1c"/><rect x="20" y="10" width="7" height="32" fill="url(#gz)" stroke="#6d757e" stroke-width=".7"/><path d="M20 14h3.5M23.5 17H27M20 20h3.5M23.5 23H27M20 26h3.5M23.5 29H27" stroke="#5b636c" stroke-width="1.2"/><rect x="19" y="30" width="9" height="8" rx="1" fill="#c9cfd6" stroke="#5b636c"/><path d="M21.5 30v-2.5a2 2 0 0 1 4 0V30" fill="none" stroke="#5b636c" stroke-width="1.3"/>',
+  wav:'<path d="M11 4h19l9 9v31H11z" fill="url(#gp)" stroke="#8a95a8"/><path d="M30 4v9h9" fill="#e9eef5" stroke="#8a95a8"/><path d="M15 28h3l2-7 3 14 3-11 2 6 2-2h4" fill="none" stroke="#2a6fc9" stroke-width="1.6"/>',
+  oe:'<rect x="4" y="12" width="36" height="26" rx="2" fill="#fff8d8" stroke="#6a5a1a"/><path d="M4 13l18 14 18-14" fill="none" stroke="#6a5a1a" stroke-width="1.6"/><circle cx="37" cy="13" r="8" fill="#2d8ae6" stroke="#fff" stroke-width="1.5"/><path d="M33 13h8M37 9v8" stroke="#fff" stroke-width="2"/>',
+  mail:'<rect x="5" y="11" width="38" height="27" rx="2" fill="#fff8d8" stroke="#8a7a3a"/><path d="M5 12l19 15 19-15" fill="none" stroke="#8a7a3a" stroke-width="1.5"/>'
+};
+
+/* ===== 바탕화면 그림 ===== */
+const wall=$('#wall');
+const BL=new Image();let blOK=false;BL.onload=()=>{blOK=true;if($('#desk').classList.contains('show'))drawWall()};BL.src=A.bliss||'bliss.jpg';
+function cover(x,im,W,H){const k=Math.max(W/im.width,H/im.height);x.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k)}
+function drawWall(alt){
+  const W=wall.width=innerWidth,H=wall.height=innerHeight,x=wall.getContext('2d');
+  wall.style.filter=alt?'':`saturate(${1-st.day*.12}) brightness(${1-st.day*.06})`;
+  if(alt){x.fillStyle='#fff';x.fillRect(0,0,W,H);cover(x,alt,W,H);return}
+  if(blOK)return cover(x,BL,W,H);
+  let g=x.createLinearGradient(0,0,0,H*.75);g.addColorStop(0,'#1f5fc8');g.addColorStop(.55,'#4f93e8');g.addColorStop(1,'#a9cdf3');x.fillStyle=g;x.fillRect(0,0,W,H);
+  let rs=5;const r=()=>(rs=rs*16807%2147483647)/2147483647;
+  x.filter='blur(14px)';
+  for(let i=0;i<14;i++){const cx=r()*W,cy=H*(.08+r()*.38),rw=60+r()*200;x.fillStyle=`rgba(255,255,255,${.25+r()*.35})`;x.beginPath();x.ellipse(cx,cy,rw,rw*.28,0,0,7);x.fill()}
+  x.filter='none';
+  const hill=(y0,amp,c1,c2)=>{x.beginPath();x.moveTo(0,H);x.lineTo(0,H*y0+amp*.6);x.bezierCurveTo(W*.25,H*y0-amp,W*.55,H*y0-amp*.9,W*.78,H*y0+amp*.2);x.bezierCurveTo(W*.9,H*y0+amp*.6,W,H*y0+amp*.4,W,H*y0+amp*.5);x.lineTo(W,H);x.closePath();const gg=x.createLinearGradient(0,H*y0-amp,0,H);gg.addColorStop(0,c1);gg.addColorStop(1,c2);x.fillStyle=gg;x.fill()};
+  hill(.62,H*.08,'#7cc04a','#2f7a18');x.globalAlpha=.5;hill(.72,H*.05,'#5fae35','#1f5f10');x.globalAlpha=1;
+}
+addEventListener('resize',()=>{if($('#desk').classList.contains('show'))drawWall()});
+
+/* ===== 창 ===== */
+const WL=$('#wl');let Z=10,WN=0;const wins={};
+function win(id,title,w,h,html,o={}){
+  if(wins[id]){wins[id].style.display='';focus(wins[id]);return null}
+  const el=document.createElement('div');el.className='win';
+  const mw=innerWidth-20,mh=innerHeight-50;w=Math.min(w,mw);h=Math.min(h,mh);
+  el.style.width=w+'px';el.style.height=h+'px';WN++;
+  el.style.left=Math.max(4,Math.min(mw-w,(o.x??innerWidth/2-w/2+(WN%6)*24-60)))+'px';
+  el.style.top=Math.max(4,Math.min(mh-h,(o.y??innerHeight/2-h/2+(WN%6)*22-70)))+'px';
+  el.innerHTML=`<div class="tb">${o.icon?`<svg class="tbi" viewBox="0 0 48 48">${G}${ICO[o.icon]}</svg>`:''}<span class="tt"></span><button class="x mn" aria-label="Minimize">_</button><button class="x mx" aria-label="Maximize">□</button><button class="x cl" aria-label="Close">×</button></div><div class="bd">${html}</div>`;
+  el.querySelector('.tt').textContent=title;el._close=o.onClose;
+  WL.appendChild(el);wins[id]=el;
+  el.addEventListener('pointerdown',()=>focus(el));
+  drag(el.querySelector('.tb'),el);
+  el.querySelector('.cl').onclick=e=>{e.stopPropagation();closeWin(id)};
+  el.querySelector('.mn').onclick=e=>{e.stopPropagation();el.style.display='none';el.classList.remove('on');bar()};
+  el.querySelector('.mx').onclick=e=>{e.stopPropagation();if(el._max){Object.assign(el.style,el._max);el._max=null}else{el._max={left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height};Object.assign(el.style,{left:'0px',top:'0px',width:innerWidth+'px',height:(innerHeight-30)+'px'})}};
+  el.querySelector('.tb').ondblclick=e=>{if(!e.target.closest('.x'))el.querySelector('.mx').click()};
+  if(o.min){el.style.display='none';el._fl=1;bar();return el}
+  focus(el);clk();return el;
+}
+const setTitle=(el,t)=>{el.querySelector('.tt').textContent=t;bar()};
+function closeWin(id){const el=wins[id];if(!el)return;el._close?.();el.remove();delete wins[id];bar()}
+const closeAll=()=>{for(const k in wins)closeWin(k);document.querySelectorAll('.modal').forEach(m=>m.remove())};
+function focus(el){el.style.zIndex=++Z;for(const k in wins)wins[k].classList.toggle('on',wins[k]===el);bar()}
+function drag(h,el){h.addEventListener('pointerdown',e=>{if(e.target.closest('.x'))return;const sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;h.setPointerCapture(e.pointerId);const mv=e=>{el.style.left=Math.max(80-el.offsetWidth,Math.min(innerWidth-80,ox+e.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-70,oy+e.clientY-sy))+'px'};const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up)};h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)})}
+function bar(){const T_=$('#tasks');T_.innerHTML='';for(const k in wins){const el=wins[k],b=document.createElement('button');if(el.style.display!=='none')el._fl=0;b.className='tbt'+(el.classList.contains('on')?' on':'')+(el._fl?' fl':'');b.textContent=el.querySelector('.tt').textContent;b.onclick=()=>{if(el.style.display==='none'){el.style.display=''}else if(el.classList.contains('on')){el.style.display='none';el.classList.remove('on');bar();return}focus(el);clk()};T_.appendChild(b)}looks()}
+const DI={
+  i:'<svg class="di" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2f6fdc" stroke="#174a9c"/><rect x="14.3" y="13" width="3.4" height="11" fill="#fff"/><circle cx="16" cy="9" r="2" fill="#fff"/></svg>',
+  q:'<svg class="di" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2f6fdc" stroke="#174a9c"/><text x="16" y="22" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" font-family="Tahoma">?</text></svg>',
+  x:'<svg class="di" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#e0412a" stroke="#8c1d0e"/><path d="M10 10l12 12M22 10L10 22" stroke="#fff" stroke-width="3.5"/></svg>'
+};
+function msg(title,text,{icon='x',btns=['OK'],ko,btnsKo}={}){
+  return new Promise(res=>{
+    const ov=document.createElement('div');ov.className='modal';
+    ov.innerHTML=`<div class="win on dlg"><div class="tb"><span class="tt"></span></div><div class="bd"><div class="dl">${DI[icon]}<div><p></p></div></div><div class="db">${btns.map((b,i)=>`<button class="btn" data-i="${i}"></button>`).join('')}</div></div></div>`;
+    ov.querySelector('.tt').textContent=title;ov.querySelector('p').textContent=text;
+    ov.querySelectorAll('.db button').forEach((b,i)=>{b.textContent=btns[i];b.onclick=()=>{ov.remove();clk();res(i)}});
+    $('#desk').appendChild(ov);(icon==='x'?errs:ding)();
+    if(ko){
+      const bs=[...ov.querySelectorAll('.db button')],b=trBtn(on=>{morph(ov.querySelector('p'),on?text:ko,on?ko:text,'j',on);bs.forEach((x,i)=>{x.textContent=(on&&btnsKo||btns)[i]})});
+      ov.querySelector('.tb').appendChild(b);if(st.tr)setTimeout(()=>{if(ov.isConnected&&b.textContent==='번역')b.click()},900/(window.FAST||1));
+    }
+  });
+}
+let balT;
+function balloon(title,text,ms=7000,onClick){
+  const b=$('#bal');b.querySelector('b').textContent=title;b.querySelector('p').textContent=text;b.classList.add('on');
+  b.onclick=()=>{b.classList.remove('on');onClick?.()};clearTimeout(balT);balT=setTimeout(()=>b.classList.remove('on'),ms);
+}
+
+/* ===== 바탕화면 ===== */
+const DESK=()=>[{k:'pics',name:T('pics'),ic:'dir'},{k:'chat',name:'Windows Messenger',ic:'msn'},{k:'oe',name:T('oe'),ic:'oe'},{k:'bin',name:T('bin'),ic:binItems().length?'binF':'bin'}].concat(st.day>=3?[{k:'zip',name:'cover.zip',ic:'zip'}]:[]);
+function icons(){
+  const it=DESK();
+  $('#icons').innerHTML=it.map((n,i)=>`<div class="ic" data-k="${n.k}" style="left:12px;top:${12+i*88}px">${S(ICO[n.ic])}<span></span></div>`).join('');
+  $('#icons').querySelectorAll('.ic span').forEach((s,i)=>s.textContent=it[i].name);
+}
+$('#icons').addEventListener('pointerdown',e=>{document.querySelectorAll('.ic.sel').forEach(x=>x.classList.remove('sel'));e.target.closest('.ic')?.classList.add('sel')});
+$('#icons').addEventListener('dblclick',e=>{const k=e.target.closest('.ic')?.dataset.k;if(k==='pics')openPics();if(k==='oe')openOE();if(k==='bin')openBin();if(k==='zip')openZip();if(k==='chat')openMsn()});
+$('#desk').addEventListener('pointerdown',e=>{if(!e.target.closest('#smenu,#start'))$('#smenu').classList.remove('open')});
+$('#start').onclick=()=>{$('#smenu').classList.toggle('open');clk()};
+$('#smenu').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-a]'),a=t?.dataset.a;if(!a)return;$('#smenu').classList.remove('open');clk();
+  const name=(t.querySelector('b')?.textContent||t.textContent).trim();
+  if([T('pics'),'My Pictures','내 그림'].includes(name)||a==='folder')return openPics();
+  if(['E-mail','전자 메일','Outlook Express'].includes(name))return openOE();
+  if(name==='Windows Messenger')return openMsn();
+  if(name==='Help and Support'){win('help','Help and Support',620,540,`<div class="gwin">${GUIDE}</div>`);return}
+  if(a==='deny')msg(name,T('deny'));
+  if(a==='reset'){if(await msg('Windows',T('logoff'),{icon:'q',btns:['OK','Cancel']})===0){closeAll();boot()}}
+  if(a==='off'&&st.day>=5){$('#desk').classList.add('gray');await msg('Windows',st.day>=7?"You can't turn it off now.\n\nHe is already here.":'Jackson is still using this computer.\n\nIf you turn it off, he will come to see why.',{icon:'x',ko:st.day>=7?'이제는 끌 수 없습니다.\n\n그는 이미 와 있습니다.':'잭슨이 아직 이 컴퓨터를 쓰고 있습니다.\n\n끄면 그가 이유를 보러 올 거예요.',btnsKo:['확인']});$('#desk').classList.remove('gray');return}
+  if(a==='off'){$('#desk').classList.add('gray');const r=await msg('Windows','',{icon:'q',btns:['Stand By','Turn Off','Restart','Cancel']});$('#desk').classList.remove('gray');if(r===1)powerOff();if(r===2){closeAll();boot()}}
+});
+$('#env').onclick=()=>openOE();
+let t0=Date.now(),clockT;
+const nowStr=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const dateStr=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`};
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`};
+function clock(){
+  const c=$('#clk');c.textContent=st.day>=4&&Math.random()<.025?'9:56 PM':nowStr();
+  c.title=st.day===7?'Wednesday, December 24, 2025':new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+/* ===== 폴더 창 (내 그림, 휴지통) ===== */
+const FLAG='<svg class="flag" width="22" height="19" viewBox="0 0 80 72"><path d="M6 6C16 0 28 0 39 5L35 33C24 28 13 28 2 34Z" fill="#f2552c"/><path d="M43 7C54 12 66 12 78 6L74 34C62 40 50 40 39 35Z" fill="#7cbb2b"/><path d="M1 38C12 32 23 32 34 37L30 65C19 60 8 60-3 66Z" fill="#2c8fe6" transform="translate(3 0)"/><path d="M38 39C49 44 61 44 73 38L69 66C57 72 45 72 34 67Z" fill="#fbbc12"/></svg>';
+const MENU=()=>`<div class="menu">${T('menu').map(m=>`<span>${m}</span>`).join('')}<span class="mflag">${FLAG}</span></div>`;
+function folderWin(id,title,icon,addr,items,open){
+  const el=win(id,title,700,470,`${MENU()}<div class="addr">Address<div></div></div><div class="expb"><div class="side"><div class="box"><h4>${esc(title)}</h4><div class="det"></div></div></div><div class="grid"></div></div><div class="stat"></div>`,{icon});
+  const w=el||wins[id];w.querySelector('.addr div').textContent=addr;
+  const g=w.querySelector('.grid'),det=w.querySelector('.det'),list=items();
+  g.innerHTML=list.map((k,i)=>`<div class="fi" data-i="${i}">${k.thumb?`<div class="th"><img alt="" draggable="false"></div>`:S(ICO[k.ic])}<span></span></div>`).join('');
+  g.querySelectorAll('.fi').forEach((f,i)=>{f.querySelector('span').textContent=list[i].name;const im=f.querySelector('img');if(im)im.src=IMG(list[i].thumb)});
+  w.querySelector('.stat').textContent=T('objects')(list.length);det.textContent='';
+  g.onpointerdown=e=>{g.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));const f=e.target.closest('.fi');if(!f){det.textContent='';return}f.classList.add('sel');det.textContent=list[+f.dataset.i].info||list[+f.dataset.i].name};
+  g.ondblclick=e=>{const f=e.target.closest('.fi');if(f)open(list[+f.dataset.i],list)};
+}
+const picItems=()=>myPics().map(id=>({name:pname(id),thumb:id,pic:id,info:`${pname(id)}\nJPEG\n${T('taken')}: ${ptime(id)}`}));
+function openPics(){folderWin('pics',T('pics'),'dir','C:\\Documents and Settings\\'+UN()+'\\My Documents\\'+T('pics'),picItems,(k,list)=>openPic(list.map(x=>x.pic),k.pic))}
+// 오늘 파일은 할 일을 다 본 뒤에 생기고, 내용은 다음 날 볼 수 있음
+let binReady=false;
+const binItems=()=>BIN.filter(b=>b.day<st.day||(b.day===st.day&&binReady));
+// 5일차부터 휴지통에 생기는 내 이름 파일. 휴지통 확인 조건에는 안 들어감
+function keptFile(){
+  if(st.day<5)return [];
+  const mine=ALL.flatMap(w=>(st.talk[w]||[]).filter(c=>c.me).map(c=>c.t)).slice(-14);
+  const min=Math.max(1,Math.round((Date.now()-(st.start||Date.now()))/60000));
+  const en=mine.length?"I kept your words.\n\n"+mine.map(t=>'  "'+t.replace(/\n/g,' ')+'"').join('\n')+"\n\nthank you for talking to me.\n":`you never answered me.\n\nI counted the minutes.\n\n${min}\n\nI am still counting.\n`;
+  const ko=mine.length?"네 말들 다 모아 뒀어.\n\n"+mine.map(t=>'  "'+t.replace(/\n/g,' ')+'"').join('\n')+"\n\n나랑 얘기해 줘서 고마워.\n":`넌 한 번도 대답 안 했어.\n\n그래서 분을 셌어.\n\n${min}\n\n아직도 세고 있어.\n`;
+  return [{name:UN()+'.txt',doc:()=>KO()?ko:en,ko,kept:1}];
+}
+function openBin(){
+  if(cutting)return;const end=binReady;
+  folderWin('bin',T('bin'),'bin',T('bin'),()=>[...binItems(),...keptFile()].map(b=>({...b,ic:b.img?'jpg':'txt',thumb:b.img})),k=>{if(cutting)return;if(k.kept){openText(k.name,k.doc(),k.ko,'m');return}st.binSeen=st.binSeen||{};st.binSeen[k.name]=1;save();if(k.doc)openText(k.name,k.doc(),BINKO[k.name],'m');else openImg(k.name,k.img)});
+  if(end)cutDay();
+}
+function openText(name,text,ko,who){
+  const el=win('t:'+name,name+' - '+T('np'),460,360,`<div class="menu">${T('menu').slice(0,3).map(m=>`<span>${m}</span>`).join('')}</div><textarea class="doc" readonly spellcheck="false"></textarea>`,{icon:'txt'});
+  if(!el)return;const ta=el.querySelector('textarea');ta.value=text;
+  if(ko)bindTr(el.querySelector('.menu'),ta,text,ko,who,CREEPY.has(name)||name===UN()+'.txt');
+}
+function openImg(name,id){
+  const h=Math.min(640,innerHeight-60);
+  const el=win('i:'+name,name+' - '+T('viewer'),Math.round(h*.95),h,`<div class="pv"><img alt="" draggable="false"></div>`,{icon:'jpg'});
+  if(el)el.querySelector('img').src=IMG(id);
+}
+
+/* ===== 사진 보기 창 ===== */
+const VBTN='<div class="pvb"><button class="pb pp">◀</button><button class="pb pn">▶</button><span class="psep"></span><button class="pb" disabled>⤢</button><button class="pb" disabled>⊡</button><span class="psep"></span><button class="pb" disabled>↻</button><button class="pb" disabled>✕</button></div>';
+function openPic(list,id){
+  const h=Math.min(720,innerHeight-60);
+  const el=win('viewer','',Math.round(h*.68),h,`<div class="pv"><img alt="" draggable="false"></div>${VBTN}`,{icon:'jpg'});
+  const w=el||wins.viewer;w._list=list;w._i=list.indexOf(id);
+  const im=w.querySelector('.pv img');
+  const go=d=>{w._i=(w._i+d+w._list.length)%w._list.length;const p=w._list[w._i];im.src=IMG(p);setTitle(w,pname(p)+' - '+T('viewer'));clk();seen(p,im)};
+  w.querySelector('.pp').onclick=()=>go(-1);w.querySelector('.pn').onclick=()=>go(1);
+  go(0);
+}
+// 사진을 처음 봤을 때 일어나는 일
+function seen(p,im){
+  if(st.opened[p])return;st.opened[p]=1;save();
+  const D=today();if(!D.pics.includes(p)&&!D.zip?.includes(p)&&st.extra[p]?.day!==st.day)return;
+  if(D.flash?.[p])setTimeout(()=>{if(im.isConnected&&im.src.endsWith(IMG(p).slice(-12))){mute(500);im.src=IMG('playground');setTimeout(()=>{im.src=IMG(p)},90)}},2600);
+  for(const [m,delay] of D.on[p]||[])if(!st.fired[m]){st.fired[m]=1;save();setTimeout(()=>tell(m),delay/(window.FAST||1))}
+  kick();
+}
+
+/* ===== Outlook Express ===== */
+// 하루치 잡메일. 이야기와 상관없어서 조용히 쌓임
+function mails(d,date,read){
+  for(const id in MAILS)if(MAILS[id].day===d&&!st.mail.includes(id)){st.mail.push(id);st['t_'+id]=date;if(read)st.read[id]=1}
+}
+let oeFolder='inbox';
+function openOE(){
+  const el=win('oe',T('inbox')+' - Outlook Express',800,520,`${MENU()}<div class="oet">${T('tb').map((t,i)=>`<span class="${i===1?'rep':''}">${t}</span>`).join('')}</div><div class="oeb"><div class="oef"><div class="oeh">${T('folders')}</div><div class="otr"><div>Outlook Express</div><div class="t1">${T('local')}</div>${['inbox','outbox','sent','deleted','drafts'].map(f=>`<div class="t2" data-f="${f}"></div>`).join('')}</div></div><div class="oer"><div class="oel"><table><thead><tr><th style="width:24px"></th><th style="width:140px">${T('from')}</th><th>${T('subj')}</th><th style="width:150px">${T('recv')}</th></tr></thead><tbody></tbody></table></div><div class="oep"><div class="oeph"></div><div class="oebody"></div></div></div></div><div class="stat"></div>`,{icon:'oe'});
+  const w=el||wins.oe;if(el){oeFolder='inbox';el.querySelectorAll('.t2').forEach(d=>d.onclick=()=>{oeFolder=d.dataset.f;w._sel=null;renderOE()});el.querySelector('.rep').onclick=reply}
+  renderOE();
+}
+const oldList=()=>OLD.map((m,i)=>({id:'old'+i,...m})).filter(m=>!m.day||m.day<=st.day).reverse();
+function folderMails(){
+  if(oeFolder==='inbox')return [...st.mail].reverse().map(id=>({id,f:MAILS[id].f,s:MAILS[id].s,b:MAILS[id].b,k:MAILS[id].k,date:st['t_'+id]||'',to:'me'}));
+  if(oeFolder==='deleted')return oldList();
+  if(oeFolder==='sent')return st.sent.map((m,i)=>({id:'sent'+i,f:'me',s:['Re:','Re:'],b:()=>m.b,date:m.date,to:m.to||'j'}));
+  return [];
+}
+function renderOE(){
+  const w=wins.oe;if(!w)return;
+  const un=st.mail.filter(i=>!st.read[i]).length;
+  w.querySelectorAll('.t2').forEach(d=>{const f=d.dataset.f;d.textContent=T(f)+(f==='inbox'&&un?` (${un})`:'')+(f==='deleted'?` (${oldList().length})`:'');d.classList.toggle('ib',f===oeFolder);d.classList.toggle('bold',f==='inbox'&&un>0)});
+  setTitle(w,T(oeFolder)+' - Outlook Express');
+  const L=folderMails(),tb=w.querySelector('tbody');
+  tb.innerHTML=L.map(m=>`<tr data-id="${m.id}" class="${oeFolder==='inbox'&&!st.read[m.id]?'unr':''}"><td>${S(ICO.mail,14)}</td><td></td><td></td><td>${esc(m.date)}</td></tr>`).join('');
+  tb.querySelectorAll('tr').forEach((tr,i)=>{tr.children[1].textContent=L[i].f==='me'?UN():NAME[L[i].f]();tr.children[2].textContent=L[i].s[KO()?1:0];tr.onclick=()=>pick(L[i])});
+  w.querySelector('.stat').textContent=`${L.length} message(s), ${oeFolder==='inbox'?un:0} unread`;
+  w.querySelector('.oeph').innerHTML='';w.querySelector('.oebody').textContent='';
+  const s=L.find(m=>m.id===w._sel)||L[0];if(s)pick(s);
+}
+/* ===== 번역: 글자가 깨지면서 앞에서부터 차례로 바뀜 ===== */
+// who: 'm' 이면 깨진 글자 사이로 Steve 의 '도망쳐', 아니면 '보고있어' 가 스쳐 지나감
+// shake 이면 바뀐 글자가 하나씩 떨리고, 다 바뀐 뒤에도 잠깐 더 떨다가 멈춤
+function morph(el,from,to,who,shake){
+  const area=el.tagName==='TEXTAREA',put=s=>{if(area)el.value=s;else el.textContent=s};
+  if(el._ov){el._ov.remove();el._ov=null;el.style.display=''}
+  let box=el;
+  // 메모장 글상자는 글자를 따로 움직일 수 없어서 잠깐 같은 모양의 칸으로 바꿔 둠
+  if(shake&&area){box=el._ov=document.createElement('div');box.className='doc skd';el.before(box);el.style.display='none'}
+  const jig=a=>`translate(${((Math.random()-.5)*a).toFixed(1)}px,${((Math.random()-.5)*a).toFixed(1)}px) rotate(${((Math.random()-.5)*a*4).toFixed(1)}deg)`;
+  // 방금 바뀐 글자일수록 세게, 지나간 글자는 약하게 떨림
+  const putShake=(s,head,calm)=>{let k=0,out='';
+    for(const line of s.split('\n')){for(let c=0;c<line.length;c++){const d=head-(k+c),a=(d<0||d>110?0:d<14?6:1.8)*calm;
+      out+=line[c]!==' '&&a>.2?`<span class="sk" style="transform:${jig(a)}">${esc(line[c])}</span>`:esc(line[c])}
+      k+=line.length;out+='\n'}
+    box.innerHTML=out.slice(0,-1)};
+  const my=el._mo=(el._mo||0)+1,word=who==='m'?'도망쳐':'보고있어',junk='▒░▓#?%&ㅁㅎㅋㄹㅏㅣЖЯ뷁쀍';
+  const F=from.split('\n'),O=to.split('\n'),n=Math.max(F.length,O.length);
+  const len=[...Array(n)].map((_,i)=>Math.max((F[i]||'').length,(O[i]||'').length)),total=len.reduce((a,b)=>a+b,0);
+  const bad=i=>Math.random()<.5?word[i%word.length]:junk[Math.random()*junk.length|0];
+  const crack=700,run=Math.min(5200,500+total*38),t0=performance.now(),sp=window.FAST||1;
+  return new Promise(res=>{
+    const tick=()=>{
+      if(el._mo!==my||!el.isConnected)return res(false);
+      const t=(performance.now()-t0)*sp,over=t-crack-run;
+      if(over>=0){
+        if(shake&&over<2200){putShake(to,to.length+6,1-over/2200);setTimeout(tick,45/sp);return}
+        if(el._ov){el._ov.remove();el._ov=null;el.style.display=''}
+        put(to);return res(true)}
+      const head=t<crack?-1:(t-crack)/run*(total+9),noise=Math.min(.5,t/crack*.5);
+      let at=0;
+      const s=len.map((L,i)=>{
+        const f=F[i]||'',o=O[i]||'';let s='';
+        for(let c=0;c<L;c++){const k=at+c;
+          if(k<head-9)s+=o[c]||'';
+          else if(k<head)s+=(o[c]||f[c]||' ')===' '?' ':bad(k);
+          else{const ch=f[c]||'';s+=ch&&ch!==' '&&Math.random()<noise?bad(k):ch}}
+        at+=L;return s}).join('\n');
+      if(shake&&head>0)putShake(s,head,1);else if(area&&el._ov)box.textContent=s;else put(s);
+      setTimeout(tick,45/sp)};
+    tick();
+  });
+}
+// 번역 버튼. 다시 누르면 영어로 돌아감. on(true) 는 한국어로
+function trBtn(on,state){
+  const b=document.createElement('button');b.type='button';b.className='trb';let ko=!!state;
+  const label=()=>{b.textContent=ko?'English':'번역'};label();
+  b.onclick=e=>{e.stopPropagation();ko=!ko;st.tr=ko?1:0;save();label();clk();on(ko)};
+  return b;
+}
+// 같은 말을 쓰는 버튼 하나짜리 연결
+function bindTr(box,el,en,ko,who,shake){
+  const b=trBtn(k=>morph(el,k?en:ko,k?ko:en,who,k&&shake));box.appendChild(b);return b;
+}
+// 번역할 때 떨리는 글
+const CREEPY=new Set(['e1','g1','old3','steve_run.txt','steve_last.txt','chat_log.txt','me.txt',
+  "I'm standing behind it.",'there I am.','me too.','open the door.','keep typing.\nI can hear the keys.',"that won't stop it."]);
+const CHATKO={
+  'look at the glass.':'유리를 봐.','I looked inside.':'안을 들여다봤어.','I found your name.':'네 이름을 찾았어.','I walked all the way here.':'여기까지 다 걸어왔어.',
+  'there is a red light.':'빨간 불빛이 있어.',"I'm standing behind it.":'나는 그 뒤에 서 있어.','can you find me?':'날 찾을 수 있어?','there I am.':'나 여기 있어.',
+  'are you home?':'집에 있어?','I know.':'알아.','me too.':'나도.',"I'm in your building.":'너네 건물에 들어왔어.','I pressed 11.':'11층 눌렀어.','do you have a dog?':'강아지 키워?','open the door.':'문 열어.',
+  'shh.':'쉿.','keep typing.\nI can hear the keys.':'계속 써.\n자판 소리가 들려.',"that won't stop it.":'그런다고 안 멈춰.'
+};
+const chatKo=t=>t===`hi ${UN()}.`?`안녕 ${UN()}.`:CHATKO[t]||t;
+
+/* ===== 장면: Jackson 이 다가오는 흐름 ===== */
+let SID=0;const running={};
+// 바탕화면을 나가면 장면을 멈추고, 다시 들어오면 이어서 시작
+async function w8(sec,my){await sleep(sec*1000);if(my!==SID||!$('#desk').classList.contains('show'))throw 'stop'}
+// 지금 막 찍힌 사진. pop 이면 사진 창이 저절로 열림
+function live(id,pop){
+  if(!st.extra[id]){st.extra[id]={day:st.day,name:`IMG_${stamp()}.jpg`,taken:dateStr()+'  '+nowStr()};save()}
+  if(wins.pics&&wins.pics.style.display!=='none')openPics();
+  if(wins.viewer&&!wins.viewer._list.includes('p06'))wins.viewer._list=myPics();
+  if(pop)openPic(myPics(),id);else balloon(T('wiz'),'1 new picture',9000,openPics);
+}
+const vimg=()=>wins.viewer?.querySelector('.pv img');
+const SEQ={
+  s1:{when:()=>st.day===1&&st.read.j1,async run(w){await w(9);live('p05')}},
+  // 2일차: 답장을 기다림
+  s2:{when:()=>st.day===2&&st.read.j2,async run(w){
+    // 주소 이야기를 들은 뒤에 쓴 말이 있는지
+    const said=()=>{const L=st.talk.j||[],at=L.findLastIndex(c=>!c.me&&c.t.startsWith("that's you"));return L.slice(at+1).some(c=>c.me)};
+    if(!st.part.j2y&&!st.part.j2n){for(let i=0;i<50&&!said();i++)await w(.5);await w(4)}
+    await tell(st.part.j2y||(!st.part.j2n&&said())?'j2y':'j2n');
+  }},
+  // 4일차: 달리는 사진이 저절로 넘어감
+  s4:{when:()=>st.day===4&&st.read.m4,async run(w){
+    await w(6);mute(9000);steps(18,.27,.35,.8,0,1);live('p10',1);await w(2.2);live('p11',1);await w(1.6);
+    for(let i=0;i<11;i++){const im=vimg();if(im)im.src=IMG(['p10','p11','p20'][i%3]);await w(.24)}
+    if(vimg())vimg().src=IMG('p11');
+    mute(9000);await w(1.5);yell(2.2,.5,1,.3);await w(6);await tell('j4');
+  }},
+  // Jackson 이 컴퓨터를 잠금. 문제를 풀어야 열림
+  s4b:{when:()=>st.day===4&&st.read.j4,async run(w){
+    await w(4);await lockPC(w);await w(5);await tell('j4b');
+  }},
+  // 5일차: 한 창문으로 점점 가까이
+  s5:{when:()=>st.day===5&&st.read.j5a,async run(w){
+    await w(7);live('p13',1);await w(7);live('p13a',1);await w(5);live('p13b',1);await w(3.5);mute(7000);live('p13c',1);await w(5);await tell('j5');
+    await w(4);mute(12000);await w(2);windowTap(3,.55,.55);await w(4);windowTap(4,.4,.7);await w(2);{const b=breathe(.12,.55);try{await w(9)}finally{b.stop(1.5)}}await w(3);await ghostPad(w,"your curtain is yellow.\n\nclose it.",'네 커튼은 노란색이야.\n\n닫아.');
+  }},
+  // 6일차: 메신저, 사진이 점점 빨리 옴
+  s6:{when:()=>st.day===6&&st.opened.p14,async run(w){
+    await w(5);signIn();await w(3.5);
+    await say(`hi ${UN()}.`,2,w);await say('I walked all the way here.',2.5,w);
+    await w(2);mute(9000);steps(10,.66,.06,.3,.2);await w(8);live('p15',1);await say('look at the glass.',2,w);await say('I looked inside.',2.5,w);await say('I found your name.',3,w);
+    await w(6);live('p16',1);await say('there is a red light.',2,w);await say("I'm standing behind it.",2.5,w);
+    await w(5);live('p17',1);await w(2);await say('can you find me?',2,w);
+    await w(4);const v=wins.viewer;openPic(myPics(),'p17');await w(6);
+    if(vimg()&&wins.viewer._list[wins.viewer._i]==='p17'){mute(5000);vimg().src=IMG('playground');await w(.1);if(vimg())vimg().src=IMG('p17')}
+    await w(4);await say('there I am.',2,w);await w(2);signOut();await w(5);await tiny(w);await w(5);await tell('j6');
+  }},
+  // 7일차: 건물에 들어와서 엘리베이터를 타고 올라옴
+  s7:{when:()=>st.day===7,async run(w){
+    if(devEnd){devEnd=false;await w(1.5);await readThis(w);await w(2);await say('amen.',2.5,w,'j','아멘.',1);await w(4);return finale()}
+    await w(2);
+    for(let i=0;i<180&&!st.binSeen?.['chat_log.txt'];i++){if(i%80===0)binNote();await w(.5)}
+    await w(10);
+    // 엄마 휴대폰은 어제 없어졌음
+    if(!st.fake){
+      const M=(st.talk.mom||[]).length;momOn=true;msnList();mailDing();balloon('Windows Messenger','Mom has just signed in.',6000,()=>openChat('mom'));await w(3);
+      await say("I'm home.",2,w,'mom','나 집에 왔어.');await say('I forgot my key.',2.5,w,'mom','열쇠를 깜빡했네.');await say('can you open the door?',2.5,w,'mom','문 좀 열어 줄래?');
+      await w(2);mute(6000);knock(3,.45,.6);await w(5);
+      for(let i=0;i<24&&!st.talk.mom.slice(M).some(c=>c.me);i++)await w(.5);
+      await w(2);await say('hey',1,w,'bro','야');await say('mom is asleep. she is right next to me',3,w,'bro','엄마 자고 있어. 지금 내 바로 옆에서');await say('so who has her phone',3.5,w,'bro','그럼 엄마 폰은 누가 갖고 있는 거야');
+      await w(3);await say('open the door.',4,w,'mom','문 열어.',1);await w(1.5);mute(5000);knock(5,.36,.85);await w(3);
+      line('mom','Mom changed the name to Jackson.','이름이 엄마에서 잭슨으로 바뀌었습니다.',0,{sys:1});st.fake=1;save();setName();nameChat('mom');msnList();mute(4000);await w(5);
+      if(!st.gt7){st.gt7=1;save();try{await ghostType(SID)}catch(e){if(e!=='stop')throw e}
+        await w(3);mute(10000);await w(1.5);yell(1.3,.6,1,-.2,1);await w(5);line('bro','Tommy has left the conversation.','토미가 대화에서 나갔습니다.',0,{sys:1});await w(4)}
+    }
+    signIn();await w(3);
+    await say(`hi ${UN()}.`,2,w);await say('are you home?',2,w);
+    const mine=()=>st.talk.j.filter(c=>c.me).length,n=mine();for(let i=0;i<28&&mine()===n;i++)await w(.5);
+    await say('I know.',2.5,w);await say('me too.',3,w);
+    await w(5);live('p18',1);await w(2.5);await say("I'm in your building.",2,w);await w(5);
+    live('p22',1);await w(3);await say('I pressed 11.',1.5,w);await w(2);
+    for(let i=1;i<=11;i++){await say(String(i),0,w);if(i===7)live('p21',1);if(i===10){const J=$('#js');mute(2000);J.className='on peek';J.innerHTML=`<img alt="" src="${IMG('jdp')}">`;try{await w(1.1)}finally{J.className='';J.innerHTML=''}}await w(i<8?1.9:2.5)}
+    mute(14000);await w(2.5);windowTap(3,.5,.6);await w(3.5);steps(9,.7,.08,.55,-.35);await w(6.5);live('p19',1);await w(3);
+    await say('do you have a dog?',3,w);await w(3);
+    if(vimg()){openPic(myPics(),'p19');await w(2.5)}
+    {const J=$('#js');if(AC){master.gain.cancelScheduledValues(0);master.gain.value=1}scream(3);J.className='on shake hit';J.innerHTML=`<img alt="" src="${IMG('grin')}">`;
+     try{await w(3)}finally{J.className='';J.innerHTML='';mute(2500)}}await w(3);
+    mute(14000);await w(3);knock(3,.6,.45);await w(5);knock(3,.42,.7);await w(4);
+    typing(true);await w(4);typing(false);await w(1);await say('open the door.',1,w);await w(3);
+    let no=0;
+    while(no<4){
+      const r=await msg('Windows','Jackson wants to open the door.',{icon:'q',btns:['Allow',"Don't Allow"],ko:'잭슨이 문을 열려고 합니다.',btnsKo:['허용','허용 안 함']});
+      await w(0);if(r===0)break;no++;mute(4000);knock([4,6,9,16][no-1],[.4,.3,.22,.14][no-1],[.75,.9,1,1.15][no-1],no>=3);await w([4,2.2,1,.3][no-1]);
+    }
+    if(no>=4){mute(8000);await w(3.5);await msg('Windows','The door is already open.',{icon:'i',ko:'문은 이미 열려 있습니다.',btnsKo:['확인']});await w(0);mute(9000);await w(1.5);steps(6,1.05,.3,.95,-.1);await w(7);const b=breathe(.55,-.05,1);try{await w(6)}finally{b.stop(2)}}
+    // 성경책 부록의 번호를 찾아 소리 내어 읽어야 끝남
+    await w(3);await readThis(w);await w(2);await say('amen.',2.5,w,'j','아멘.',1);await w(4);
+    finale();
+  }}
+};
+// 화면이 꺼지고 가운데에 얼굴을 바짝 대야 읽히는 글. 끝까지 읽거나 뭘 누르면 얼굴이 튀어나옴
+const TINY_EN=['can you read this?','come closer.','closer.','','he is not at the bus stop anymore.','he is not on the street.','he is not at the glass door.','','he is behind your screen.','come closer and you can see him.','closer.','','he is'];
+const TINY_KO=['이거 읽혀?','더 가까이 와.','더.','','그 사람은 이제 버스정류장에 없어.','길에도 없어.','유리문 앞에도 없어.','','그 사람은 네 화면 뒤에 있어.','더 가까이 오면 보여.','더.','','그 사람은'];
+async function tiny(w){
+  const ov=document.createElement('div');ov.id='tiny';ov.innerHTML='<pre></pre>';document.body.appendChild(ov);
+  const pre=ov.querySelector('pre'),L=st.tr?TINY_KO:TINY_EN;let bang=false,br=null;
+  const go=()=>{bang=true},wb=async s=>{for(let t=0;t<s&&!bang;t+=.05)await w(.05)};ov.addEventListener('pointerdown',go);addEventListener('keydown',go,true);
+  try{
+    if(AC){master.gain.cancelScheduledValues(0);master.gain.value=0}
+    await wb(2.5);
+    for(const [i,l] of L.entries()){
+      if(i===8&&!br)br=breathe(.08,0);if(br&&i>8)br.vol(Math.min(.6,.08+(i-8)*.13),2);
+      for(const c of l){if(bang)break;pre.textContent+=c;await wb(.075)}
+      if(bang)break;pre.textContent+='\n';await wb(l?1.1:.6);
+    }
+    await wb(2.2);
+    // 팍
+    br?.stop();br=null;if(AC){master.gain.cancelScheduledValues(0);master.gain.value=1}
+    scream();const J=$('#js');J.className='on shake hit';J.innerHTML=`<img alt="" src="${IMG('face')}">`;ov.remove();
+    await sleep(380);J.querySelector('img').classList.add('neg');await sleep(110);J.querySelector('img').classList.remove('neg');await sleep(900);
+    J.className='';J.innerHTML='';if(AC){master.gain.cancelScheduledValues(0);master.gain.value=0;master.gain.setValueAtTime(.7,AC.currentTime+3)}
+  }finally{br?.stop();ov.remove();removeEventListener('keydown',go,true)}
+}
+// 놀래킬 때 소리: 거친 잡음과 낮은 울림이 한꺼번에
+function scream(sec=1.4){
+  if(!AC)return;const t=AC.currentTime,g=AC.createGain(),sh=AC.createWaveShaper(),cv=new Float32Array(256);
+  for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*6)}sh.curve=cv;g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+Math.max(0,sec-.6));g.gain.exponentialRampToValueAtTime(.001,t+sec);sh.connect(g).connect(master);
+  const s=AC.createBufferSource();s.buffer=NB;s.connect(sh);s.start(t);s.loop=true;s.stop(t+sec);
+  [[55,'sawtooth'],[58,'square'],[880,'sawtooth'],[1245,'square']].forEach(([f,ty],i)=>{const o=AC.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(i<2?.6:1.7),t+sec*.85);o.connect(sh);o.start(t);o.stop(t+sec)});
+}
+// ===== 작은 공포들 =====
+// 아무도 없는데 메모장이 열려서 한 글자씩 씀
+async function ghostPad(w,en,ko){
+  while(document.querySelector('.modal'))await w(1);
+  closeWin('t:Untitled');openText('Untitled',' ');const el=wins['t:Untitled'];if(!el)return;
+  const ta=el.querySelector('textarea');ta.value='';el.style.zIndex=++Z;mute(15000);await w(2.5);
+  for(const c of (st.tr?ko:en)){ta.value+=c;await w(c==='\n'?.9:.16+Math.random()*.12)}
+  await w(4);
+  while(ta.value){ta.value=ta.value.slice(0,-1);await w(.05)}
+  await w(1.2);closeWin('t:Untitled');
+}
+// 하루 동안 가끔 일어나는 일
+async function haunt(){
+  const my=SID,d=st.day;
+  try{
+    for(let n=0;;n++){
+      await w8(45+Math.random()*35,my);if(busy())continue;
+      // 4~6일차: 커서가 혼자 메신저로 내 이름으로 메시지를 보냄 (하루 한 번, 7일차는 장면 안에서)
+      if(d<7&&GHOST[d]&&!st['gt'+d]&&n>0){st['gt'+d]=1;save();try{await ghostType(my)}catch(e){if(e!=='stop'||my!==SID)throw e}continue}
+      // 3~5일차: 오프라인인데 '입력 중' 이 떴다가 아무것도 안 옴
+      if(d>=3&&d<=5&&seeing('j')&&!online){typing(true,'j');await w8(4+Math.random()*3,my);typing(false,'j');continue}
+      // 4·6일차: 아무 말 없이 창문을 톡톡 (하루 한 번)
+      if((d===4||d===6)&&!st['wt'+d]&&n>1){st['wt'+d]=1;save();mute(9000);await w8(2,my);windowTap(3,.6,.4);await w8(3,my);windowTap(2,.7,.45);continue}
+      // 5~6일차: 어디선가 작은 노크 (하루 한 번)
+      if((d===5||d===6)&&!st['kn'+d]&&n>0){st['kn'+d]=1;save();mute(9000);await w8(2,my);knock(3,.5,.3);continue}
+      // 5~7일차: 내 것이 아닌 마우스 커서가 움직임 (하루 한 번)
+      if(d>=5&&!st['cur'+d]){st['cur'+d]=1;save();await ghostCursor(my);continue}
+      // 6일차: Steve 가 잠깐 접속했다가 말없이 나감 (한 번)
+      if(d===6&&!st.steve6&&!steveOn){st.steve6=1;save();steveOn=true;msnList();mailDing();balloon('Windows Messenger','Steve has just signed in.',6000,()=>openChat('m'));
+        await w8(3,my);if(cw('m'))typing(true,'m');await w8(5,my);steveOn=false;typing(false,'m');msnList();continue}
+    }
+  }catch(e){if(e!=='stop')throw e}
+}
+// 커서가 혼자 메신저를 열고, 내 이름으로 타자를 쳐서 보냄
+// [누구에게, 영어, 한국어, 답장들 [[영어,한국어,무서운지],...]]
+const GHOST={
+  4:['bro',"don't come home tonight.",'오늘 밤엔 집에 오지 마.',[['??','??'],['why','왜'],["that's not funny",'안 웃겨']]],
+  5:['mom','mom, leave the door unlocked tonight.','엄마, 오늘 밤엔 문 잠그지 마.',[['why? did you lose your key again?','왜? 또 열쇠 잃어버렸어?'],['ok honey','알았어']]],
+  6:['j',"I'm sorry. I'm sorry. I'm sorry. I'm sorry.",'미안해. 미안해. 미안해. 미안해.',[['good.','좋아.',1],['now say it to your mom.','이제 엄마한테도 말해.',1]]],
+  7:['bro','he is already inside.','그 사람 벌써 안에 있어.',[['who','누구'],['im scared. who is inside','무서워. 누가 안에 있는데'],['answer me','대답해']]],
+};
+function gcur(){
+  const c=document.createElement('div');c.className='gcur';c.innerHTML='<svg width="12" height="19" viewBox="0 0 12 19"><path d="M.5.5v15l3.6-3.4 2.4 5.6 2.6-1.1-2.4-5.5H11z" fill="#fff" stroke="#000"/></svg>';
+  c.style.left=(innerWidth*.62)+'px';c.style.top=(innerHeight*.7)+'px';$('#desk').appendChild(c);return c;
+}
+async function gmove(c,el,sec,my,dx=.5,dy=.5){
+  if(!el||!el.isConnected)throw 'stop';const r=el.getBoundingClientRect();
+  c.style.transitionDuration=(sec/(window.FAST||1))+'s';c.style.left=(r.left+r.width*dx)+'px';c.style.top=(r.top+r.height*dy)+'px';await w8(sec+.15,my);
+}
+let ghosting=false;
+async function ghostType(my){
+  const g=GHOST[st.day];if(!g)return;const [who,en,ko,rep]=g;
+  const ic=document.querySelector('.ic[data-k=chat]');if(!ic)return;
+  ssOff();idleAt=Date.now();
+  const c=gcur(),was={on:online,mom:momOn};ghosting=true;
+  try{
+    await w8(.1,my);await gmove(c,ic,3.2,my,.5,.35);
+    document.querySelectorAll('.ic.sel').forEach(x=>x.classList.remove('sel'));ic.classList.add('sel');clk();await w8(.16,my);clk();ic.classList.remove('sel');
+    await w8(.5,my);
+    // 받는 사람이 꺼져 있으면 이 순간만 켜 둠
+    if(who==='j')online=true;if(who==='mom')momOn=true;msnList();
+    openChat(who);const el=cw(who);if(!el)return;el.style.zIndex=++Z;
+    const ta=el.querySelector('textarea'),btn=el.querySelector('.cin .btn');
+    await w8(.6,my);await gmove(c,ta,1.4,my,.2,.4);clk();ta.focus();await w8(.8,my);
+    const txt=st.tr?ko:en;
+    for(const ch of txt){if(!ta.isConnected)throw 'stop';ta.value+=ch;noise(.02,3200,.06);await w8(ch===' '?.17:.09+Math.random()*.11,my);if(ch==='.')await w8(.6,my)}
+    await w8(1.3,my);await gmove(c,btn,.9,my);btn.classList.add('dn');clk();await w8(.12,my);btn.classList.remove('dn');
+    ta.value='';line(who,txt,null,0,{me:1});
+    await w8(1.2,my);c.style.transitionDuration=(2/(window.FAST||1))+'s';c.style.left=(innerWidth+20)+'px';
+    // 답장
+    await w8(3,my);
+    for(const [t,k,cr] of rep){typing(true,who);await w8(1.6+t.length*.06,my);typing(false,who);line(who,t,k,cr?1:0);await w8(2.2,my)}
+  }finally{
+    c.remove();ghosting=false;if(my===SID){online=was.on;momOn=was.mom;if(who==='j'&&!online)typing(false,'j');msnList();kick()}
+  }
+}
+// 커서가 화면 가장자리에서 메신저 아이콘으로 천천히 가서 두 번 누르고 사라짐
+async function ghostCursor(my){
+  const ic=document.querySelector('.ic[data-k=chat]');if(!ic)return;
+  const c=document.createElement('div');c.className='gcur';c.innerHTML='<svg width="12" height="19" viewBox="0 0 12 19"><path d="M.5.5v15l3.6-3.4 2.4 5.6 2.6-1.1-2.4-5.5H11z" fill="#fff" stroke="#000"/></svg>';
+  const r=ic.getBoundingClientRect();c.style.left=(innerWidth*.62)+'px';c.style.top=(innerHeight*.7)+'px';$('#desk').appendChild(c);
+  try{
+    await w8(.1,my);c.style.transitionDuration=(4.5/(window.FAST||1))+'s';c.style.left=(r.left+r.width/2)+'px';c.style.top=(r.top+20)+'px';
+    await w8(5.2,my);document.querySelectorAll('.ic.sel').forEach(x=>x.classList.remove('sel'));ic.classList.add('sel');clk();await w8(.18,my);clk();
+    await w8(1.4,my);ic.classList.remove('sel');
+  }finally{c.remove()}
+}
+
+// ===== XP 다운 것들 =====
+// 화면 보호기: 아무것도 안 만지고 있으면 켜짐. 5일차부터는 글이 바뀜
+let idleAt=Date.now();
+['pointermove','pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,()=>{idleAt=Date.now();if($('#ss').classList.contains('on'))ssOff()},true));
+const SS_TXT={5:"DON'T LOOK OUTSIDE",6:'I CAN SEE YOU',7:'OPEN THE DOOR'};
+let ssT;
+function ssOff(){$('#ss').classList.remove('on');cancelAnimationFrame(ssT)}
+setInterval(()=>{
+  if(!$('#desk').classList.contains('show')||ending||cutting||$('#ss').classList.contains('on')||document.querySelector('.modal,#tiny,#js.on,.gcur'))return;
+  if(Object.values(running).includes(SID)){idleAt=Date.now();return}
+  if(Date.now()-idleAt<90000/(window.FAST||1))return;
+  const s=$('#ss'),t=s.querySelector('b'),k=SS_TXT[st.day];s.classList.add('on');s.classList.toggle('bad',!!k);
+  t.innerHTML=k?esc(k):`${FLAG}<span>Windows<sup>xp</sup></span>`;
+  let x=Math.random()*(innerWidth-300),y=Math.random()*(innerHeight-90),dx=1.1,dy=.8;
+  const mv=()=>{const W=t.offsetWidth,H=t.offsetHeight;x+=dx;y+=dy;if(x<0||x>innerWidth-W)dx=-dx;if(y<0||y>innerHeight-H)dy=-dy;t.style.transform=`translate(${x}px,${y}px)`;ssT=requestAnimationFrame(mv)};mv();
+},1000);
+// 바탕화면 오른쪽 클릭 메뉴
+$('#desk').addEventListener('contextmenu',e=>{
+  e.preventDefault();$('#ctx')?.remove();if(e.target.closest('.win,.modal,#bar,#smenu'))return;
+  const m=document.createElement('div');m.id='ctx';
+  m.innerHTML='<div class="off">Arrange Icons By<i>▸</i></div><div data-c="refresh">Refresh</div><hr><div class="off">Paste</div><div class="off">Paste Shortcut</div><hr><div class="off">New<i>▸</i></div><hr><div data-c="prop">Properties</div>';
+  m.style.left=Math.min(e.clientX,innerWidth-180)+'px';m.style.top=Math.min(e.clientY,innerHeight-200)+'px';$('#desk').appendChild(m);
+  m.onclick=ev=>{const c=ev.target.closest('[data-c]')?.dataset.c;if(!c)return;m.remove();clk();
+    if(c==='refresh'){$('#icons').style.visibility='hidden';setTimeout(()=>{icons();$('#icons').style.visibility=''},120)}
+    if(c==='prop')msg('Display Properties',T('deny'))};
+});
+addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))$('#ctx')?.remove()},true);
+
+// 실제 자료에 그려진 문양 (assets/symbol_photo.jpg 를 보고 그림). 이 문양이 있는 자료로 풀어야 함
+const SIGIL='<svg class="sigil" viewBox="0 0 120 100" aria-label="sigil"><path d="M58 8 L104 34 L62 92 L14 80 Z" fill="none" stroke="#111" stroke-width="6.5" stroke-linejoin="round"/><path d="M57 10 L72 36 L63 90 L50 37 Z" fill="#111" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>';
+// 엔딩: 부록 번호대로 찾은 글을 영어로 읽으면 음성 인식으로 확인
+// 각 줄은 이 낱말들이 다 들리면 통과 (말을 잘못 알아들어도 되도록 느슨하게)
+const READ_NO=[159,463,97,207,359,555];
+const JES=/\b(jes|jez|jee?s|geez|ges|chees)/;
+const READ_ANY=[0];   // 이 줄은 낱말 하나만 들려도 통과
+const READ_KEY=[[/\b(hal|hel|hol|hail|hall|alle|ali|ally|ole|oh la|hello|holly|haley|jah|lujah|luya)/,/\b(ris|riz|rais|rase|reas|ries|wris|written|reason|res|rhys|rice|eyes ?in)/],[JES,/\b(hide|hid|hi)/],[/\b(know|no|now)\b/,/\b(mine|mind|my)\b/],[/\bwonder/],[/\b(living|liv|leaving|live)/,JES],[/\b(amen|ah ?men|a men|omen|ayman)\b/]];
+function readThis(w){
+  return new Promise((res,rej)=>{
+    const ov=document.createElement('div');ov.className='modal lock';
+    ov.innerHTML=`<div class="win on dlg rdw"><div class="tb"><span class="tt">READ THIS - Sound Recorder</span></div><div class="bd">
+      <div class="rdtop">${SIGIL}<div><p class="rdt">READ THIS : ${READ_NO.join(', ')}</p><p class="rdk">영어로 말하고 녹음하세요</p></div></div>
+      <div class="rdn">${READ_NO.map(n=>`<b>${n}</b>`).join('')}</div>
+      <canvas class="wv rdv" width="300" height="46"></canvas>
+      <div class="srbt"><button class="sb rd2" title="Record">&#9679;</button><button class="sb st2" title="Stop">&#9632;</button><span class="rds">● 를 누르고 읽으세요.</span></div>
+      <p class="rdh"></p><label class="rdi" hidden><span>Type it:</span><input autocomplete="off" spellcheck="false"></label></div></div>`;
+    $('#desk').appendChild(ov);ding();
+    const bs=[...ov.querySelectorAll('.rdn b')],stat=ov.querySelector('.rds'),cv=ov.querySelector('canvas'),x=cv.getContext('2d'),inp=ov.querySelector('input');
+    let heard='',live='',done=false,on=false,rec=null,level=0,fails=0;
+    const typeIt=why=>{ov.querySelector('.rdi').hidden=false;stat.textContent=why;setTimeout(()=>inp.focus(),30)};
+    // 들은 말로 몇 줄이 맞았는지 확인
+    const hear=t=>{
+      const s=' '+(heard+' '+t).toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ')+' ';
+      let n=0;READ_KEY.forEach((ks,i)=>{const ok=READ_ANY.includes(i)?ks.some(k=>k.test(s)):ks.every(k=>k.test(s));bs[i].classList.toggle('ok',ok);n+=ok});
+      ov.querySelector('.rdh').textContent=(heard+' '+t).trim()?'Heard: '+(heard+' '+t).trim().slice(-90):'';
+      if(n===READ_KEY.length&&!done){done=true;finish()}
+    };
+    window._hear=hear;
+    inp.oninput=()=>hear(inp.value);
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const start=()=>{
+      if(done||on)return;if(!SR)return typeIt('This computer cannot listen. 이 브라우저는 음성 인식이 안 돼요. 크롬으로 열거나 아래에 쓰세요.');
+      rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
+      rec.onresult=e=>{live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)heard+=' '+t;else live+=' '+t}level=1;hear(live)};
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){on=false;typeIt('Microphone is off. 마이크가 꺼져 있어요. 주소창 옆에서 마이크를 허용하거나 아래에 쓰세요.')}
+        else if(e.error==='network'){on=false;typeIt('No internet. 음성 인식은 인터넷이 필요해요. 연결하거나 아래에 쓰세요.')}else if(e.error!=='no-speech'&&e.error!=='aborted'&&++fails>2)typeIt('')};
+      rec.onend=()=>{if(on&&!done)try{rec.start()}catch(e){}};
+      try{rec.start();on=true;stat.textContent='Recording...';ov.querySelector('.rd2').classList.add('on')}catch(e){typeIt('')}
+    };
+    const stop=()=>{on=false;try{rec&&rec.stop()}catch(e){}stat.textContent='';ov.querySelector('.rd2').classList.remove('on')};
+    ov.querySelector('.rd2').onclick=()=>{clk();start()};ov.querySelector('.st2').onclick=()=>{clk();stop()};
+    // 녹음기 파형. 말이 들리면 흔들림
+    const wave=()=>{if(!ov.isConnected)return;x.fillStyle='#000';x.fillRect(0,0,300,46);x.strokeStyle='#3c3';x.beginPath();
+      for(let i=0;i<300;i+=3){const a=(on?2+level*18:1)*Math.random();x.lineTo(i,23+(i%6?a:-a))}x.stroke();level*=.9;requestAnimationFrame(wave)};wave();
+    const finish=async()=>{stop();delete window._hear;mute(6000);stat.textContent='';
+      for(const b of bs){b.classList.add('ok');await sleep(150)}await sleep(2500);ov.remove();res()};
+    // 바탕화면을 떠나면 멈춤
+    (async()=>{try{while(!done)await w(.5)}catch(e){stop();ov.remove();rej(e)}})();
+  });
+}
+// XP 의 컴퓨터 잠금 창. 그동안 Jackson 이 걸어옴 (실패는 없음)
+async function lockPC(w){
+  const ov=document.createElement('div');ov.className='modal lock';
+  ov.innerHTML=`<div class="win on dlg form"><div class="tb"><span class="tt">Unlock Computer</span></div><div class="bd"><div class="dl">${DI.x}<div style="flex:1"><p class="lp"></p></div></div><img class="pz" alt="F 4 E = 5, S 9 = 6, 6 5 A = ????" src="${IMG('puzzle')}"><label><span>Password:</span><input maxlength="20" autocomplete="off" spellcheck="false"></label><p class="lh"></p><div class="db"><button class="btn">OK</button></div><div class="stat"></div></div></div>`;
+  $('#desk').appendChild(ov);errs();mute(1);
+  const inp=ov.querySelector('input'),hint=ov.querySelector('.lh'),far=ov.querySelector('.stat');
+  let ok=false,bad=0,m=300,sec=0,ko=false;
+  const lp=ov.querySelector('.lp'),EN='This computer is locked by Jackson.\nFind the password to unlock it.',KR='잭슨이 이 컴퓨터를 잠갔습니다.\n비밀번호를 찾아서 잠금을 푸세요.';lp.textContent=EN;
+  const dist=()=>{far.textContent=ko?(m>9?`잭슨이 ${m}m 떨어져 있습니다.`:'잭슨이 9m 앞에 멈춰 섰습니다.'):(m>9?`Jackson is ${m} m away.`:'Jackson is 9 m away. He stopped.')};
+  const go=()=>{if(!norm(inp.value))return;if(norm(inp.value)===norm(PASS4)){ok=true;return}bad++;m-=15;errs();inp.value='';hints()};
+  const hints=()=>{const t=[];if(bad)t.push(ko?'비밀번호가 틀렸습니다.':'The password is incorrect.');if(bad>=2||sec>=60)t.push(ko?'힌트: 회색 숫자는 옛날 로마 숫자예요.':'Hint: the grey numbers are from old Rome.');if(bad>=4||sec>=120)t.push(ko?'힌트: 4 = IV':'Hint: 4 = IV');hint.innerText=t.join('\n')};
+  const tb=trBtn(on=>{ko=on;morph(lp,on?EN:KR,on?KR:EN);hints();dist()});ov.querySelector('.tb').appendChild(tb);
+  if(st.tr)setTimeout(()=>{if(ov.isConnected&&!ko)tb.click()},900/(window.FAST||1));
+  ov.querySelector('.btn').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>inp.focus(),30);
+  try{while(!ok){
+    m=Math.max(9,m);dist();
+    for(let i=0;i<5&&!ok;i++)await w(.2);
+    sec++;m-=1+(sec%3===0);if(sec===60||sec===120)hints();
+  }}finally{ov.remove()}
+  clk();
+}
+// 조건이 된 장면을 시작. 이미 끝났거나 돌고 있으면 그냥 둠
+async function kick(){
+  if(ghosting)return;
+  for(const id in SEQ){
+    if(st.done[id]||running[id]===SID||!SEQ[id].when())continue;
+    const my=running[id]=SID;
+    SEQ[id].run(s=>w8(s,my)).then(()=>{if(my!==SID)return;if(id!=='s7'){st.done[id]=1;save();checkDay()}})
+      .catch(e=>{if(e!=='stop')throw e}).finally(()=>{if(running[id]===my)delete running[id]});
+  }
+}
+
+/* ===== Windows Messenger ===== */
+// online 은 Jackson. 1~5일차에는 '오프라인' 인데도 말이 옴
+let online=false,steveOn=false,momOn=false;const telling={};
+const ALL=['j','m','mom','bro','ad'];
+const PEOPLE=()=>[...(st.added?['j']:[]),'mom','bro','ad','m'];
+const isOn=w=>w==='j'?online:w==='m'?steveOn:w==='mom'?st.day<6||momOn||!!st.fake:true;
+const cw=w=>wins['c:'+w];
+const seeing=w=>!!cw(w)&&cw(w).style.display!=='none'&&$('#desk').classList.contains('show');
+// 연락처 목록
+function openMsn(){
+  win('msn','Windows Messenger',250,410,'<div class="menu"><span>File</span><span>Actions</span><span>Tools</span><span>Help</span></div><div class="mme"><b></b> (Online)</div><div class="mls"></div>',{icon:'msn',x:120,y:60});
+  msnList();
+}
+function msnList(){
+  const w=wins.msn;if(!w)return;w.querySelector('.mme b').textContent=UN();
+  const row=p=>{const n=st.unr[p]||0;return `<div class="mp${isOn(p)?'':' off'}${n?' bold':''}" data-p="${p}">${S(ICO.msn,18)}<span>${esc(NAME[p]())}${n?` (${n})`:''}</span></div>`};
+  const on=PEOPLE().filter(isOn),off=PEOPLE().filter(p=>!isOn(p));
+  w.querySelector('.mls').innerHTML=`<h5>Online (${on.length})</h5>${on.map(row).join('')}<h5>Not Online (${off.length})</h5>${off.map(row).join('')}`;
+  w.querySelectorAll('.mp').forEach(d=>d.onclick=()=>openChat(d.dataset.p));
+}
+function nameChat(who){const w=cw(who);if(!w)return;w.querySelector('.cto span').textContent=NAME[who]();setTitle(w,NAME[who]()+' - Conversation');typing(false,who)}
+function openChat(who='j',min){
+  const i=ALL.indexOf(who);
+  const el=win('c:'+who,NAME[who]()+' - Conversation',390,400,`<div class="menu"><span>File</span><span>Edit</span><span>Actions</span><span>Tools</span><span>Help</span></div><div class="cto"><b>To:</b> <span>${esc(NAME[who]())}</span></div><div class="cwarn">Never give out your home address in an instant message conversation.</div><div class="clog"></div><div class="cin"><textarea spellcheck="false" maxlength="200"></textarea><button class="btn">Send</button></div><div class="stat"></div>`,{icon:'msn',x:innerWidth-420-i*46,y:innerHeight-470-i*26,min});
+  if(!el)return;
+  const ta=el.querySelector('textarea'),send=()=>{const v=ta.value.trim();if(!v)return;ta.value='';line(who,v,null,0,{me:1});answer(who)};
+  if(who==='j'&&st.day>=5){let mt;ta.addEventListener('input',()=>{if(!online||!ta.value)return;typing(true,'j');clearTimeout(mt);mt=setTimeout(()=>typing(false,'j'),900)})}
+  if(who==='j'&&st.day>=5)ta.placeholder=st.tr?'잭슨은 네가 쓰는 걸 볼 수 있어.':'Jackson can see what you type.';
+  el.querySelector('.cin .btn').onclick=send;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+  const b=document.createElement('button');b.type='button';b.className='trb';b.textContent=st.chatKo?'English':'번역';b.onclick=()=>{clk();trChat()};el.querySelector('.cto').appendChild(b);
+  drawChat(who);typing(false,who);
+}
+// 번역은 모든 대화 창에 한꺼번에 걸림. 마지막 몇 줄만 깨지면서 바뀜
+function trChat(){
+  const on=st.chatKo=st.tr=st.chatKo?0:1;save();
+  for(const who of ALL){
+    const w=cw(who);if(!w)continue;w.querySelector('.trb').textContent=on?'English':'번역';
+    const L=st.talk[who]||[],ps=[...w.querySelectorAll('.clog p')];
+    ps.forEach((p,i)=>{const c=L[i];if(!c||c.me||!c.k||c.k===c.t)return;const a=on?c.t:c.k,b=on?c.k:c.t,d=i-ps.length+12;
+      if(d<0){p._mo=(p._mo||0)+1;p.textContent=b}else setTimeout(()=>{if(st.chatKo===on)morph(p,a,b,who,on&&c.c)},d*150/(window.FAST||1))});
+  }
+}
+const said_=c=>st.chatKo&&!c.me&&c.k?c.k:c.t;
+// 한 줄을 화면에 붙임. 날짜가 바뀌면 날짜도 적음
+function putLine(who,c,prev){
+  const l=cw(who)?.querySelector('.clog');if(!l)return null;
+  const D=fmtD(c.at),nd=!prev||fmtD(prev.at)!==D;
+  if(nd){const d=document.createElement('div');d.className='cd';d.textContent=D;l.appendChild(d)}
+  if(!c.sys&&(nd||prev.sys||!prev.me!==!c.me)){const n=document.createElement('div');n.className=c.me?'cm':'cj';n.textContent=(c.me?UN():NAME[who]())+' says:';l.appendChild(n)}
+  const p=document.createElement('p');if(c.sys)p.className='cs';p.textContent=said_(c);l.appendChild(p);l.scrollTop=l.scrollHeight;return p;
+}
+function drawChat(who){const l=cw(who)?.querySelector('.clog');if(!l)return;l.innerHTML='';const L=st.talk[who]||[];L.forEach((c,i)=>putLine(who,c,L[i-1]))}
+// 말 한 줄. me 내가 쓴 말, sys 안내 줄, quiet 알림과 번역 효과 없이, story 작업 표시줄에서 깜빡임, seed 지난 말 채우기
+function line(who,t,k,creepy,o={}){
+  const L=st.talk[who]=st.talk[who]||[],prev=L.at(-1),c={t,at:o.at||Date.now()};if(k)c.k=k;if(creepy)c.c=1;if(o.me)c.me=1;if(o.sys)c.sys=1;L.push(c);
+  if(o.seed){if(!o.read)st.unr[who]=(st.unr[who]||0)+1;return}
+  if(!o.me&&!seeing(who)){
+    const first=!st.unr[who],w=cw(who);st.unr[who]=(st.unr[who]||0)+1;
+    if(w){putLine(who,c,prev);if(!w._fl){w._fl=1;bar()}}else if(o.story)openChat(who,true);
+    if(!o.quiet){if(first)mailDing();balloon(`${NAME[who]()} says:`,said_(c),8000,()=>openChat(who))}
+  }else{
+    const p=putLine(who,c,prev);
+    if(p&&st.chatKo&&!o.quiet&&!c.me&&c.k&&c.k!==t){p.textContent=t;setTimeout(()=>{if(st.chatKo)morph(p,t,c.k,who,creepy)},500/(window.FAST||1))}
+  }
+  save();msnList();
+}
+// 대화 창이 보이면 읽은 것으로 침 (창이 바뀔 때마다 bar 에서 부름)
+function looks(){
+  let hit=0,ch=0;
+  for(const who of ALL){if(!seeing(who))continue;if(st.unr[who]){st.unr[who]=0;ch=1}
+    for(const id of st.got)if(CH[id].f===who&&!st.read[id]){st.read[id]=1;st['r_'+id]=nowStr();hit=1}}
+  if(ch||hit){save();msnList()}
+  if(hit){kick();checkDay()}
+}
+function typing(on,who='j'){const s=cw(who)?.querySelector('.stat');if(s)s.textContent=on?`${NAME[who]()} is typing a message.`:isOn(who)?'':`${NAME[who]()} appears to be offline.`}
+function upChat(who='j'){if(!cw(who))openChat(who);else if(cw(who).style.display==='none'){cw(who).style.display='';focus(cw(who))}}
+// 이야기 메시지 한 묶음을 한 줄씩 보냄. 중간에 끊기면 다음에 이어서
+async function tell(id){
+  if(st.got.includes(id)||telling[id]===SID)return;
+  const my=telling[id]=SID,f=CH[id].f;st.fired[id]=1;save();
+  try{
+    if(f==='j'&&!st.added){
+      const r=await msg('Windows Messenger','Jackson wants to add you to his contact list.',{icon:'q',btns:['Allow','Block'],ko:'잭슨이 당신을 친구로 추가하려고 합니다.',btnsKo:['허용','차단']});
+      if(my!==SID)return;st.added=1;st.blocked=r===1?1:0;save();msnList();await w8(r===1?4:2,my);
+    }
+    if(id==='m4'){steveOn=true;msnList();mailDing();balloon('Windows Messenger','Steve has just signed in.',6000,()=>openChat('m'));await w8(3,my);upChat('m')}
+    if(!st['t_'+id])st['t_'+id]=dateStr()+' '+nowStr();
+    const L=CH[id].l();
+    for(let i=st.part[id]||0;i<L.length;i++){
+      typing(true,f);await w8(Math.min(3,.9+L[i][0].length*.045),my);typing(false,f);
+      line(f,...L[i],{story:1});st.part[id]=i+1;save();await w8(.4,my);
+    }
+    st.got.push(id);save();if(id==='m4')flood(my);looks();checkDay();
+  }catch(e){if(e!=='stop')throw e}finally{if(telling[id]===my)delete telling[id]}
+}
+// Steve 의 계정이 같은 말을 쏟아냄
+async function flood(my){
+  try{for(let i=0;i<80;i++){await w8(Math.max(.05,.5-i*.03),my);line('m','RUN','도망쳐',1,{quiet:1})}await w8(1.5,my);steveOn=false;typing(false,'m');msnList()}catch(e){if(e!=='stop')throw e}
+}
+// 닫아도 다음 말을 할 때 다시 열림
+async function say(t,sec,w,who='j',k,creepy){
+  upChat(who);if(sec){typing(true,who);await w(sec)}
+  upChat(who);line(who,t,k||chatKo(t),creepy??CREEPY.has(t));typing(false,who);
+  if(/^\d+$/.test(t))setTitle(cw(who),t+' - Conversation');
+  cw(who).style.zIndex=++Z;await w(sec?1:0);
+}
+// 내가 쓴 말에 대한 짧은 대답
+function later(who,t,k,sec=2.5,creepy){
+  const my=SID;setTimeout(()=>{if(my===SID)typing(true,who)},900/(window.FAST||1));
+  setTimeout(()=>{if(my!==SID||cutting)return;typing(false,who);line(who,t,k,creepy)},sec*1000/(window.FAST||1));
+}
+const ANS={
+  mom:[['okay honey.','그래 알았어.'],['drink some water.','물 많이 마셔.'],['mom is cooking. talk later.','엄마 요리 중이야. 이따 얘기하자.'],['love you.','사랑해.']],
+  bro:[['lol','ㅋㅋ'],['ok','ㅇㅇ'],["I'm playing a game",'나 게임 중'],['stop texting me','그만 좀 보내']],
+  ad:[['Thank you! You are now a VIP member!','감사합니다! 이제 VIP 회원이십니다!'],['To stop these messages, please buy something.','메시지를 그만 받으시려면 뭔가를 구매해 주세요.'],['You are our best customer!!!','고객님이 최고예요!!!']]
+};
+let answered=0;
+function answer(who){
+  if(who==='m'){if(!steveOn)setTimeout(()=>line('m','This message could not be delivered. Steve is offline.','메시지를 보낼 수 없습니다. 스티브는 오프라인입니다.',0,{sys:1}),600);return}
+  if(who==='j'){
+    if(st.day<6){
+      if(Object.values(telling).includes(SID)||st.day===2)return;
+      if(!st.replied){st.replied=1;save();setTimeout(()=>tell('jr'),2500/(window.FAST||1));return}
+      const L={3:['did you find the mail?','메일 찾았어?'],4:['save your breath.','숨 아껴 둬.'],5:['I can see you typing.','네가 쓰는 게 보여.']}[st.day];
+      if(L&&!st['x'+st.day]){st['x'+st.day]=1;save();later('j',L[0],L[1],4,1)}
+      return;
+    }
+    if(!online)return;const L=st.day===6?['shh.','keep typing.\nI can hear the keys.']:st.talk.j.some(c=>c.t==='1')?["that won't stop it."]:[];
+    const t=L[answered];if(!t)return;answered++;return later('j',t,chatKo(t),2,CREEPY.has(t));
+  }
+  if(who==='mom'&&st.day>=6)return;   // 휴대폰을 잃어버린 뒤
+  if(who==='bro'&&st.day===7)return;
+  const i=st.ans[who]||0,A_=ANS[who];st.ans[who]=i+1;save();later(who,...A_[i%A_.length],2+Math.random()*2);
+}
+// 이야기가 없는 틈에만 잡다한 메시지가 옴
+const busy=()=>cutting||binReady||Object.values(running).includes(SID)||Object.values(telling).includes(SID)||!!document.querySelector('.modal');
+async function chatter(){
+  const my=SID,d=st.day;
+  try{for(let i;(i=st.junk[d]||0)<JUNK[d-1].length;){const [s,who,t,k]=JUNK[d-1][i];await w8(s,my);while(busy())await w8(2,my);st.junk[d]=i+1;line(who,t,k)}}catch(e){if(e!=='stop')throw e}
+}
+// 지난날에 못 온 것들은 조용히 채워 둠
+function fill(d,at,read){
+  for(let i=st.junk[d]||0;i<JUNK[d-1].length;i++){const [,who,t,k]=JUNK[d-1][i];line(who,t,k,0,{seed:1,read,at})}
+  st.junk[d]=JUNK[d-1].length;mails(d,`${fmtD(at)} 9:${z2(10+d*3)} PM`,read);
+}
+function seed(id,at){if(st.got.includes(id))return;if(!st['t_'+id])st['t_'+id]=`${fmtD(at)} ${nowStr()}`;for(const l of CH[id].l())line(CH[id].f,l[0],l[1],l[2],{seed:1,read:1,at});st.got.push(id);st.read[id]=st.fired[id]=1;if(CH[id].f==='j')st.added=1}
+function signIn(){if(st.day>=4&&!ending){const f=document.createElement('div');f.className='freeze';document.body.appendChild(f);setTimeout(()=>f.remove(),1700/(window.FAST||1))}online=true;answered=0;mailDing();balloon('Windows Messenger','Jackson has just signed in.',6000,()=>openChat('j'));typing(false);msnList()}
+function signOut(){online=false;typing(false);msnList();if(cw('j'))setTitle(cw('j'),'Jackson - Conversation')}
+function pick(m){
+  const w=wins.oe;w._sel=m.id;
+  w.querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('sel',tr.dataset.id===m.id));
+  const toName=m.to==='me'?`${UN()} <${ME().email}>`:m.to==='steve'?NAME.m():NAME[m.to]();
+  w.querySelector('.oeph').innerHTML=`<b>${T('from')}:</b> <span class="a"></span>&nbsp;&nbsp;&nbsp;<b>${T('to')}:</b> <span class="b"></span><br><b>${T('subj')}:</b> <span class="c"></span>`;
+  w.querySelector('.oeph .a').textContent=m.f==='me'?UN():NAME[m.f]();w.querySelector('.oeph .b').textContent=toName;w.querySelector('.oeph .c').textContent=m.s[KO()?1:0];
+  if(m.att){const a=document.createElement('div');a.className='oatt';a.innerHTML=`<b>Attach:</b> <span class="af">${S(ICO.wav,16)}<u></u></span>`;a.querySelector('u').textContent=m.att+' (324 KB)';a.querySelector('.af').onclick=a.querySelector('.af').ondblclick=()=>openRec();w.querySelector('.oeph').appendChild(a)}
+  const body=w.querySelector('.oebody');body._mo=(body._mo||0)+1;
+  if(w._trId!==m.id){w._trId=m.id;w._trOn=false}
+  const subj=w.querySelector('.oeph .c');
+  body.textContent=w._trOn?m.k():m.b();if(w._trOn)subj.textContent=m.s[1];
+  if(m.k)w.querySelector('.oeph').appendChild(trBtn(on=>{
+    w._trOn=on;morph(subj,m.s[on?0:1],m.s[on?1:0],m.f);
+    morph(body,on?m.b():m.k(),on?m.k():m.b(),m.f,on&&CREEPY.has(m.id))},w._trOn));
+  if(oeFolder==='inbox'&&!st.read[m.id]){
+    st.read[m.id]=1;st['r_'+m.id]=nowStr();save();
+    w.querySelectorAll('tbody tr').forEach(tr=>{if(tr.dataset.id===m.id)tr.classList.remove('unr')});
+    const un=st.mail.filter(i=>!st.read[i]).length;w.querySelector('.t2[data-f=inbox]').textContent=T('inbox')+(un?` (${un})`:'');w.querySelector('.stat').textContent=`${st.mail.length} message(s), ${un} unread`;
+    if(!un)$('#env').hidden=true;
+  }
+}
+function reply(){
+  const w=wins.oe;if(!w||oeFolder!=='inbox'||!w._sel||!MAILS[w._sel])return;const to=MAILS[w._sel].f;
+  const c=win('re','Re: - '+T('oe'),520,380,`<div class="oet"><span class="snd">${T('send')}</span></div><div class="oeph"><b>${T('to')}:</b> ${esc(NAME[to]())}<br><b>${T('subj')}:</b> Re:</div><textarea class="doc rtx" spellcheck="false"></textarea><div class="db"><button class="btn snd2">${T('send')}</button></div>`,{icon:'mail'});
+  if(!c)return;const ta=c.querySelector('textarea');setTimeout(()=>ta.focus(),20);
+  c.querySelector('.snd2').onclick=c.querySelector('.snd').onclick=()=>{
+    st.sent.push({to,b:ta.value,date:dateStr()+' '+nowStr()});save();closeWin('re');clk();
+    if(to==='mom'&&st.day<6&&!st.momMail){st.momMail=1;save();later('mom','I got your mail! how do I answer it?','메일 왔다! 답장은 어떻게 하니?',6)}
+  };
+}
+
+/* ===== 녹음기 (Sound Recorder) ===== */
+let REC=null;
+async function recBuf(){
+  if(REC)return REC;audioInit();
+  const ab=await (await fetch(A.steve||'assets/game/steve.wav')).arrayBuffer();
+  REC=await AC.decodeAudioData(ab);return REC;
+}
+function revBuf(b){const r=AC.createBuffer(b.numberOfChannels,b.length,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=r.getChannelData(c);for(let i=0,n=s.length;i<n;i++)d[i]=s[n-1-i]}return r}
+function openRec(){
+  const el=win('rec','steve.wav - Sound Recorder',340,196,`<div class="menu"><span>File</span><span>Edit</span><span class="fx">Effects</span><span>Help</span></div>
+  <div class="fxm"><div data-e="vu">Increase Volume (by 25%)</div><div data-e="vd">Decrease Volume</div><div data-e="su">Increase Speed (by 100%)</div><div data-e="sd">Decrease Speed</div><div data-e="echo">Add Echo</div><div data-e="rev">Reverse</div></div>
+  <div class="srb"><div class="srt"><span>Position:<br><b class="pos">0.00 sec.</b></span><canvas class="wv" width="128" height="40"></canvas><span style="text-align:right">Length:<br><b class="len">0.00 sec.</b></span></div>
+  <div class="srs"><i></i></div>
+  <div class="srbt"><button class="sb" data-b="home">&#9664;&#9664;</button><button class="sb" data-b="end">&#9654;&#9654;</button><button class="sb" data-b="play">&#9654;</button><button class="sb" data-b="stop">&#9632;</button><button class="sb rd" disabled>&#9679;</button></div></div>`,{icon:'wav',onClose:()=>recStop()});
+  if(!el)return;
+  const R_={buf:null,vol:1,speed:1,echo:false,src:null,t0:0,off:0};el._r=R_;
+  recBuf().then(b=>{R_.buf=b;el.querySelector('.len').textContent=b.duration.toFixed(2)+' sec.';drawWave(el)}).catch(()=>{});
+  const fx=el.querySelector('.fxm');
+  el.querySelector('.fx').onclick=e=>{e.stopPropagation();fx.classList.toggle('on');clk()};
+  el.addEventListener('pointerdown',e=>{if(!e.target.closest('.fx,.fxm'))fx.classList.remove('on')});
+  fx.onclick=e=>{const k=e.target.closest('[data-e]')?.dataset.e;if(!k||!R_.buf)return;fx.classList.remove('on');clk();recStop();R_.off=0;
+    if(k==='rev')R_.buf=revBuf(R_.buf);
+    if(k==='vu')R_.vol*=1.25;if(k==='vd')R_.vol/=1.25;if(k==='su')R_.speed=Math.min(4,R_.speed*2);if(k==='sd')R_.speed=Math.max(.25,R_.speed/2);if(k==='echo')R_.echo=true;
+    el.querySelector('.len').textContent=(R_.buf.duration/R_.speed).toFixed(2)+' sec.';drawWave(el)};
+  el.querySelector('.srbt').onclick=e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(!b||!R_.buf)return;
+    if(b==='play')recPlay(el);if(b==='stop')recStop();if(b==='home'){recStop();R_.off=0;tickRec(el)}if(b==='end'){recStop();R_.off=R_.buf.duration;tickRec(el)}};
+}
+function drawWave(el,live){
+  const c=el.querySelector('.wv'),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
+  x.strokeStyle='#00d000';x.beginPath();
+  if(live){for(let i=0;i<live.length;i++){const y=live[i]/255*c.height;i?x.lineTo(i*c.width/live.length,y):x.moveTo(0,y)}}
+  else{x.moveTo(0,c.height/2);x.lineTo(c.width,c.height/2)}
+  x.stroke();
+}
+let recNow=null;
+function recPlay(el){
+  recStop();const R_=el._r;if(R_.off>=R_.buf.duration-.01)R_.off=0;
+  const s=AC.createBufferSource(),g=AC.createGain(),an=AC.createAnalyser();an.fftSize=256;
+  s.buffer=R_.buf;s.playbackRate.value=R_.speed;g.gain.value=Math.min(4,R_.vol*1.4);
+  s.connect(g);g.connect(an);an.connect(master);
+  if(R_.echo){const d=AC.createDelay(1),fb=AC.createGain();d.delayTime.value=.22;fb.gain.value=.35;g.connect(d);d.connect(fb);fb.connect(d);d.connect(an)}
+  s.start(0,R_.off);R_.t0=AC.currentTime;R_.src=s;recNow={el,an,s};
+  const data=new Uint8Array(an.fftSize);
+  const loop=()=>{if(recNow?.s!==s)return;an.getByteTimeDomainData(data);drawWave(el,data);tickRec(el,true);requestAnimationFrame(loop)};loop();
+  s.onended=()=>{if(recNow?.s===s){R_.off=R_.buf.duration;recNow=null;drawWave(el);tickRec(el)}};
+}
+function recStop(){if(!recNow)return;const {el,s}=recNow,R_=el._r;recNow=null;R_.off=Math.min(R_.buf.duration,R_.off+(AC.currentTime-R_.t0)*R_.speed);try{s.stop()}catch(e){}drawWave(el);tickRec(el)}
+function tickRec(el,live){const R_=el._r;const p=live?Math.min(R_.buf.duration,R_.off+(AC.currentTime-R_.t0)*R_.speed):R_.off;el.querySelector('.pos').textContent=(p/R_.speed).toFixed(2)+' sec.';el.querySelector('.srs i').style.left=(p/R_.buf.duration*100)+'%'}
+
+/* ===== 잠긴 압축 폴더 ===== */
+const norm=s=>String(s).toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]/g,'');
+function openZip(){
+  if(st.unlocked)return zipWin();
+  const ov=document.createElement('div');ov.className='modal';
+  ov.innerHTML=`<div class="win on dlg form"><div class="tb"><span class="tt">Password needed</span></div><div class="bd"><div class="dl">${S(ICO.zip,32)}<div style="flex:1"><p class="fp">The file 'cover.zip' is password protected. Please enter the password below.</p><label><span>Password:</span><input type="password" autocomplete="off"></label></div></div><div class="db"><button class="btn ok">OK</button><button class="btn cn">Cancel</button></div></div></div>`;
+  const inp=ov.querySelector('input');
+  const tryIt=async()=>{
+    if(norm(inp.value)&&norm(inp.value)===norm(PASS)){ov.remove();clk();st.unlocked=1;save();zipWin();return}
+    ov.remove();await msg('Compressed (zipped) Folders','The password is incorrect.');
+  };
+  ov.querySelector('.ok').onclick=tryIt;inp.onkeydown=e=>{if(e.key==='Enter')tryIt()};
+  ov.querySelector('.cn').onclick=()=>{ov.remove();clk()};
+  $('#desk').appendChild(ov);ding();setTimeout(()=>inp.focus(),20);
+}
+const fmtD=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`};
+const listTxt=()=>{const s=st.start||Date.now(),row=(n,a,b)=>n.padEnd(12)+`${a} - ${b}`.padEnd(27);return row('Steve','12/18/2025','12/24/2025')+'done\n'+row(UN(),fmtD(s),fmtD(s+6*864e5))};
+const zipDocs={
+  'list.txt':listTxt,
+  me:()=>`name:    ${UN()}\nphone:   ${ME().phone}\ne-mail:  ${ME().email}\nhome:    ${ME().addr}\n\nsits next to a window.\nlight is on.\nstill awake at ${(st.t_j1b||'').split(' ').slice(1).join(' ')||nowStr()}.\n`
+};
+const zipKo={
+  'list.txt':()=>listTxt().replace(/^Steve /,'스티브').replace(/done/,'끝남'),
+  me:()=>`이름:    ${UN()}\n전화:    ${ME().phone}\n메일:    ${ME().email}\n집:      ${ME().addr}\n\n창문 옆에 앉아 있음.\n불이 켜져 있음.\n${(st.t_j1b||'').split(' ').slice(1).join(' ')||nowStr()}에도 깨어 있음.\n`
+};
+function zipWin(){
+  const items=()=>[{name:pname('p06'),thumb:'p06',pic:'p06',info:pname('p06')},{name:pname('p07'),thumb:'p07',pic:'p07',info:pname('p07')},{name:'list.txt',ic:'txt',doc:'list.txt'},{name:UN()+'.txt',ic:'txt',doc:'me'}];
+  folderWin('zip','cover.zip','zip','C:\\Documents and Settings\\'+UN()+'\\Desktop\\cover.zip',items,k=>{if(k.pic)openPic(['p06','p07'],k.pic);else openText(k.name,zipDocs[k.doc](),zipKo[k.doc]())});
+}
+
+/* ===== 하루 진행 ===== */
+let ending=false,cutting=false;
+const unseen={
+  pic:()=>myPics().some(p=>!st.opened[p]),
+  talk:()=>st.got.find(m=>!st.read[m]),
+  bin:()=>binItems().some(b=>!st.binSeen?.[b.name])
+};
+const binNote=n=>balloon('Recycle Bin',st.tr?(n?'새 파일이 1개 있어요. 휴지통을 여세요.':'휴지통에 안 열어 본 파일이 있어요.'):n?'1 new file':'There is a file you did not open.',9000,openBin);
+async function checkDay(){
+  const D=today();if(ending||st.day===7||!D.need.every(m=>st.read[m])||(D.seq&&!st.done[D.seq]))return;
+  ending=true;const my=SID,gone=()=>my!==SID||!$('#desk').classList.contains('show');
+  // 아직 안 본 것이 있으면 기다리면서 가끔 알려 줌
+  for(let i=1;unseen.pic()||unseen.talk()||unseen.bin();i++){
+    await sleep(500);if(gone())return;
+    if(i%70===0){if(unseen.talk()){const f=CH[unseen.talk()].f;balloon('Windows Messenger',st.tr?'안 읽은 메시지가 있어요.':'There is a message you did not read.',9000,()=>openChat(f))}else if(unseen.pic())balloon(T('pics'),st.tr?'안 열어 본 사진이 있어요.':'There is a picture you did not open.',9000,openPics);else binNote()}
+  }
+  await sleep(6000);if(gone())return;
+  closeWin('bin');binReady=true;icons();
+  while(!gone()&&binReady){binNote(1);await sleep(40000)}
+}
+// 파일 이름만 겨우 보이고 바로 끊김
+async function cutDay(){
+  cutting=true;SID++;$('#bal').classList.remove('on');mute(120000);await sleep(900);
+  if(today().end==='crash'){if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}await crash()}
+  endDay();
+}
+async function crash(){
+  buzz(1.6);document.body.classList.add('frz');await sleep(1600);document.body.classList.remove('frz');
+  const J=$('#js');J.className='on shake';J.innerHTML=`<img alt="" src="${IMG('crash')}">`;await sleep(1300);J.className='';J.innerHTML='';
+}
+async function finale(){
+  SID++;RUN++;ending=true;closeAll();clearInterval(clockT);mute(99999);$('#icons').innerHTML='';
+  show('blank');await sleep(2500);
+  const J=$('#js');
+  // 액자 그림이 깨지면서 글이 써짐
+  if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
+  J.className='on gfr';J.innerHTML=`<img alt="" src="${IMG('frame')}"><img class="g1" alt="" src="${IMG('frame')}"><img class="g2" alt="" src="${IMG('frame')}"><p class="gtx"></p>`;
+  const tx=J.querySelector('.gtx');let on=true;
+  (async()=>{while(on){J.classList.toggle('burst',Math.random()<.35);if(J.classList.contains('burst'))noise(.12,300+Math.random()*2000,.25);await sleep(90+Math.random()*420)}})();
+  await sleep(2600);
+  for(const c of 'he is jackson'){tx.textContent+=c;noise(.05,2500,.2);await sleep(c===' '?260:190)}
+  await sleep(3800);on=false;J.className='';J.innerHTML='';mute(99999);await sleep(1400);
+  // 파란 눈이 4초 동안 깜박임
+  if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
+  J.className='on eyeb';J.innerHTML=`<img alt="" src="${IMG('eye')}">`;const im=J.querySelector('img');
+  for(const t0=Date.now();Date.now()-t0<4000/(window.FAST||1);){im.style.opacity=im.style.opacity==='0'?'1':'0';if(im.style.opacity==='1')noise(.04,900,.15);await sleep(60+Math.random()*200)}
+  J.className='';J.innerHTML='';mute(99999);await sleep(2500);
+  // 엔딩 크레딧
+  const C=$('#cred');C.innerHTML='<div>'+CREDITS.map(l=>`<p>${esc(l)||'&nbsp;'}</p>`).join('')+'</div>';C.classList.add('on');
+  const roll=C.firstChild;roll.style.animationDuration=(32/(window.FAST||1))+'s';
+  await new Promise(r=>{roll.onanimationend=r;C.onclick=r;setTimeout(r,34000/(window.FAST||1))});
+  C.classList.remove('on');C.innerHTML='';await sleep(2000);SID++;
+  const lang=st.lang;st=fresh();st.lang=lang;save();setName();ending=false;show('pw');
+}
+const LAST=[
+  [()=>`It is ${nowStr()}. Your light is still on.`,()=>`지금 ${nowStr()}. 네 방 불이 아직 켜져 있어.`],
+  [()=>'He knows the way now.',()=>'이제 그 사람은 길을 알아.'],
+  [()=>'Steve never came back for his pictures.',()=>'스티브는 사진을 찾으러 돌아오지 않았어.'],
+  [()=>'It is quiet now. Did he stop, or is he here?',()=>'조용해졌어. 멈춘 걸까, 도착한 걸까?'],
+  [()=>'Did you close the curtain?',()=>'커튼은 닫았어?'],
+  [()=>'One more night.',()=>'하룻밤 남았어.']
+];
+async function endDay(){
+  SID++;closeAll();clearInterval(clockT);
+  st.nextAt=nextOpen();save();ending=binReady=cutting=false;
+  const my=SID,[line,lineKo]=LAST[st.day-1],t=$('#etxt');
+  show('end');$('#ewait').hidden=true;$('#edone').hidden=true;t.className='';t.textContent='';
+  await sleep(4000);
+  const en=line();t.textContent=en;t.className='on';await sleep(st.tr?3800:6500);
+  if(st.tr){await morph(t,en,lineKo(),'j',[1,4,5].includes(st.day));await sleep(5000)}
+  await sleep(2500);t.className='';await sleep(3500);if(my!==SID)return;
+  if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
+  timer();
+}
+let tmT;
+function timer(){
+  show('end');$('#etxt').textContent='';$('#edone').hidden=true;
+  $('#ewait').hidden=false;$('#enx').textContent=T('nextIn')(new Date(st.nextAt).getHours()<12?'AM':'PM');clearTimeout(tmT);
+  const tick=()=>{const left=Math.max(0,st.nextAt-Date.now()),s=Math.ceil(left/1000);
+    $('#tm').textContent=[s/3600|0,(s%3600)/60|0,s%60].map(v=>String(v).padStart(2,'0')).join(':');
+    if(left<=0){$('#again').textContent=T('ready')(st.day+1);$('#edone').hidden=false;return}
+    tmT=setTimeout(tick,250)};tick();
+}
+$('#again').onclick=()=>{clearTimeout(tmT);st.day=Math.min(7,st.day+1);st.nextAt=0;save();boot()};
+
+/* ===== 시작: 언어 → 준비물 → 컴퓨터 ===== */
+function prepScreen(){$('#prep pre').textContent=T('prep');$('#prepgo').textContent=T('begin');show('prep')}
+const GUIDE=`<h1>게임 안내</h1>
+<p>게임 속 글은 영어지만, 글이 있는 창마다 <b>번역</b> 버튼이 있어요. 천천히 읽고 시작하세요.</p>
+<h2>준비물</h2>
+<p>휴대폰, 거울, <b>성경책</b>, 안전한 장소가 필요해요. 마지막에 마이크로 소리 내어 읽는 장면이 있으니 <b>크롬</b>으로 열고 인터넷과 마이크를 켜 두세요. 창문 옆자리에 앉아서 시작하세요.</p>
+<h2>처음에 적는 정보</h2>
+<p>컴퓨터를 켜면 이름(User name), 휴대폰 번호(Phone number), 이메일(E-mail address), 집 주소(Home address)를 물어봐요. 네 칸을 다 채우고 <b>Next</b>를 누르세요. 적은 내용은 이 컴퓨터에만 저장되고 아무 데도 보내지 않아요. 가짜로 적어도 돼요.</p>
+<h2>기본 조작</h2>
+<ul><li>바탕화면의 아이콘과 파일은 <b>두 번 클릭</b>하면 열려요.</li>
+<li><b>My Pictures</b>는 사진 폴더예요. 사진 창 아래의 ◀ ▶ 버튼으로 앞뒤 사진을 봐요.</li>
+<li>창 오른쪽 위의 × 는 닫기예요. 창의 파란 부분을 끌면 옮길 수 있어요.</li></ul>
+<h2>메시지 주고받기</h2>
+<ul><li>이야기는 대부분 <b>Windows Messenger</b>로 와요. 메시지가 오면 오른쪽 아래에 알림이 뜨고, 화면 아래 막대에서 대화 창이 주황색으로 깜빡여요. 눌러서 여세요.</li>
+<li>바탕화면의 <b>Windows Messenger</b>를 열면 연락처가 나와요. 이름을 누르면 대화 창이 열리고, 이름 옆 숫자는 안 읽은 메시지 수예요.</li>
+<li>답장하려면 아래 칸에 글을 쓰고 <b>Enter</b>나 <b>Send</b>를 누르세요. 답장은 해도 되고 안 해도 돼요.</li>
+<li>가족이나 광고 메시지는 안 읽어도 게임이 진행돼요.</li></ul>
+<h2>메일 보기</h2>
+<ul><li><b>Outlook Express</b>에는 광고와 가족 메일이 와요. <b>Inbox</b>는 받은 메일, <b>Deleted Items</b>는 지운 메일이에요. 지운 메일에 중요한 것이 있을 수 있어요.</li>
+<li>메일에 답장하려면 메일을 고르고 위쪽의 <b>Reply</b> 버튼을 누른 뒤, 글을 쓰고 <b>Send</b>를 누르세요.</li></ul>
+<h2>번역하기</h2>
+<ul><li>메일, 메모, 채팅, 잠금 창에 있는 <b>번역</b> 버튼을 누르면 글이 차례로 한국어로 바뀌어요. 다시 누르면 영어로 돌아와요.</li>
+<li>채팅에서는 한 번만 눌러 두면 새로 오는 말도 한국어로 바뀌어요.</li></ul>
+<h2>녹음 파일 듣고 편집하기</h2>
+<ul><li>메일에 붙은 녹음 파일(Attach)을 누르면 녹음기가 열려요. ▶ 는 재생, ■ 는 정지예요.</li>
+<li>위쪽의 <b>Effects</b>를 누르면 소리를 편집할 수 있어요.</li></ul>
+<table><tr><td>Reverse</td><td>소리를 거꾸로 뒤집어요. 말이 이상하게 들리면 써 보세요. 한 번 더 누르면 원래대로 돌아와요.</td></tr>
+<tr><td>Increase Volume</td><td>소리를 크게</td></tr><tr><td>Decrease Volume</td><td>소리를 작게</td></tr>
+<tr><td>Increase Speed</td><td>빠르게</td></tr><tr><td>Decrease Speed</td><td>느리게. 받아 적을 때 좋아요.</td></tr>
+<tr><td>Add Echo</td><td>울리게</td></tr></table>
+<p>Reverse나 속도를 바꾼 다음에는 ▶ 를 다시 눌러야 들려요.</p>
+<h2>비밀번호와 문제</h2>
+<p>비밀번호는 대문자와 소문자를 가리지 않고, 띄어쓰기도 상관없어요. 틀려도 다시 할 수 있어요.</p>
+<h2>하루가 끝나는 때</h2>
+<p>게임은 7일 동안 이어져요. 그날 온 사진과 잭슨의 메시지를 다 보면 <b>Recycle Bin</b>(휴지통)에 새 파일이 생기고, 휴지통을 열면 그날이 끝나요. 파일 내용은 다음 날 휴지통에서 읽을 수 있어요. 뭘 해야 할지 모르겠으면 오른쪽 아래 알림을 보세요.</p>
+<p>다음 날은 시계가 <b>4시 44분</b>이 되면 열려요. 새벽과 오후, 하루에 두 번이에요. 화면에 남은 시간이 나와요. 컴퓨터를 껐다 켜도 괜찮아요.</p>
+<h2>마지막 녹음</h2>
+<p>마지막에 <b>READ THIS</b> 창이 뜨면, 창 왼쪽에 있는 문양과 <b>같은 문양이 그려진 자료</b>를 쓰세요. 성경책에서 그 번호들을 찾아 <b>영어로</b> 소리 내어 읽으세요. ● 버튼을 누르면 녹음이 시작돼요. 맞게 읽은 번호는 빨갛게 바뀌어요. 크롬은 목소리를 글자로 바꾸려고 구글 서버로 보내요. 마이크를 쓸 수 없으면 아래 칸에 직접 써도 돼요.</p>
+<h2>알아 두세요</h2>
+<p>갑자기 놀라게 하는 장면과 화면이 빠르게 바뀌는 장면이 있어요. 힘들면 언제든 멈추세요. 진행은 저장돼요. 이 안내문은 <b>start</b> 메뉴의 <b>Help and Support</b>에서 다시 볼 수 있어요.</p>`;
+$('#prepgo').onclick=()=>{audioInit();$('#guide .gin').innerHTML=GUIDE+'<button class="lb" id="guidego">시작</button>';$('#guidego').onclick=guideDone;show('guide');$('#guide').scrollTop=0};
+async function guideDone(){try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}show('pw')}
+let RUN=0;
+$('#pw').onclick=()=>{audioInit();noise(.1,150,.5);if(st.nextAt)timer();else boot()};
+const welParts=['#wleft','#wuser','.wdiv','#woff','#whelp'];
+async function boot(){
+  const my=++RUN;
+  show('boot');await sleep(2600);if(my!==RUN)return;
+  show('wel');welParts.forEach(s=>$(s).style.display='');$('#wmsg').style.display='none';
+}
+$('#wuser').onclick=async()=>{
+  const my=RUN;clk();welParts.forEach(s=>$(s).style.display='none');$('#wmsg').style.display='block';
+  startup();await sleep(1600);if(my!==RUN)return;
+  if(!st.me)return setupForm();
+  desktop();
+};
+// 처음 한 번: 개인 정보 입력
+function setupForm(){
+  show('desk');drawWall();$('#icons').innerHTML='';
+  const ov=document.createElement('div');ov.className='modal';
+  ov.innerHTML=`<div class="win on dlg form"><div class="tb"><span class="tt"></span></div><div class="bd"><div class="dl">${DI.i}<div style="flex:1"><p class="fp"></p><label><span class="l0"></span><input name="name" autocomplete="off"></label><label><span class="l1"></span><input name="phone" autocomplete="off"></label><label><span class="l2"></span><input name="email" autocomplete="off"></label><label><span class="l3"></span><input name="addr" autocomplete="off"></label></div></div><div class="db"><button class="btn"></button></div></div></div>`;
+  ov.querySelector('.tt').textContent=T('formT');ov.querySelector('.fp').textContent=T('formP');
+  ov.querySelector('.l0').textContent=T('fName');ov.querySelector('.l1').textContent=T('fPhone');ov.querySelector('.l2').textContent=T('fMail');ov.querySelector('.l3').textContent=T('fAddr');
+  ov.querySelector('.btn').textContent=T('next');
+  ov.querySelector('.btn').onclick=()=>{
+    const v=n=>ov.querySelector(`[name=${n}]`).value.trim(),me={name:v('name'),phone:v('phone'),email:v('email'),addr:v('addr')};
+    if(!me.name||!me.phone||!me.email||!me.addr){errs();ov.querySelector('.fp').textContent=T('formE');return}
+    st.me=me;st.start=Date.now();save();setName();ov.remove();clk();desktop();
+  };
+  $('#desk').appendChild(ov);ding();setTimeout(()=>ov.querySelector('input').focus(),20);
+}
+function desktop(){
+  SID++;online=steveOn=momOn=binReady=cutting=false;show('desk');ending=false;if(!st.dates[st.day]){st.dates[st.day]=Date.now();save()}drawWall();icons();t0=Date.now();clock();clearInterval(clockT);clockT=setInterval(clock,1000);
+  for(let d=1;d<st.day;d++)fill(d,st.dates[d]||Date.now()-(st.day-d)*864e5);
+  mails(st.day,dateStr()+' '+nowStr());save();
+  $('#env').hidden=!st.mail.some(i=>!st.read[i]);
+  const fresh_=today().pics.filter(p=>!st.opened[p]).length;
+  if(fresh_)setTimeout(()=>{if($('#desk').classList.contains('show'))balloon(T('wiz'),fresh_>1?T('newPics')(fresh_):'1 new picture',9000,openPics)},1800);
+  // 이미 와 있던 메일인데 아직 안 끝난 날이면 다시 확인
+  for(const m of today().need)if(st.fired[m]&&!st.got.includes(m))tell(m);
+  kick();checkDay();chatter();haunt();
+}
+$('#woff').onclick=()=>{RUN++;SID++;show('pw')};
+function powerOff(){RUN++;SID++;closeAll();clearInterval(clockT);show('pw')}
+
+// 확인용: play.html#day5 처럼 열면 그날부터 시작
+function jump(n){
+  const me=st.me||{name:'Test',phone:'010-0000-0000',email:'test@example.com',addr:'Unit 1101'};
+  st=Object.assign(fresh(),{me,start:Date.now()-(n-1)*864e5,day:n,unlocked:n>3?1:0,binSeen:{}});
+  for(let d=1;d<n;d++){
+    st.dates[d]=Date.now()-(n-d)*864e5;const D=DAYS[d-1];if(D.seq)st.done[D.seq]=1;
+    const at=new Date(st.dates[d]);at.setHours(22,5+d);
+    for(const p of ({1:['p05'],4:['p10','p11'],5:['p13','p13a','p13b','p13c'],6:['p15','p16','p17']})[d]||[])st.extra[p]={day:d,name:`IMG_${at.getFullYear()}${z2(at.getMonth()+1)}${z2(at.getDate())}_22${z2(5+d)}${z2(10+Object.keys(st.extra).length*4)}.jpg`,taken:`${fmtD(at)}  10:${z2(5+d)} PM`};
+    fill(d,+at,1);if(d===2)st.r_j2=`10:${z2(5+d)} PM`;
+    for(const m of [...D.need,...(d===2?['j2n']:[])]){st['t_'+m]=`${fmtD(at)} 10:${z2(5+d)} PM`;seed(m,+at)}
+    for(const b of BIN)if(b.day===d&&d<n-1)st.binSeen[b.name]=1;
+  }
+  for(const p of [...DAYS.slice(0,n-1).flatMap(d=>[...d.pics,...(d.zip||[])]),...Object.keys(st.extra)])st.opened[p]=1;
+  save();
+}
+// 예전 저장(메일로 이야기가 오던 때)을 메시지로 옮김
+if(st.mail.some(m=>CH[m])){const old=st.mail.filter(m=>CH[m]);st.mail=st.mail.filter(m=>MAILS[m]);delete st.chat;for(const m of old){const r=st.read[m];seed(m,new Date(st['t_'+m]||'').getTime()||Date.now());if(!r)delete st.read[m]}save()}
+// 개발자용: 시작 화면 왼쪽 아래 버튼으로 원하는 날부터 (진행은 지워짐)
+let devEnd=false;
+$('#dev').addEventListener('click',e=>{const d=e.target.closest('[data-d]')?.dataset.d;if(!d)return;e.stopPropagation();audioInit();
+  devEnd=d==='end';jump(devEnd?7:+d);if(devEnd)st.binSeen['chat_log.txt']=1;save();setName();boot()});
+{const m=/^#day([1-7])$/.exec(location.hash);if(m){jump(+m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}}
+// 처음 켰을 때
+st.lang='en';setName();if(st.me)show('pw');else prepScreen();
+}
+</script>
+</body>
+</html>
