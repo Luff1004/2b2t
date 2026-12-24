@@ -545,7 +545,7 @@ let bg=null;
 function bgmInit(){
   if(bg)return;bg=new Audio(encodeURI(BGM));bg.preload='auto';bg.volume=0;
   bg.onended=()=>{bg.load();bg.play().catch(()=>{})};   // 끝나면 처음부터
-  setInterval(bgmTick,100);
+  const tm=setInterval(bgmTick,100);bg.onerror=()=>{clearInterval(tm);bg.pause()};   // 음악 파일이 없으면 음악 없이
 }
 function bgmWant(){
   if($('#cred').classList.contains('on'))return 1;
