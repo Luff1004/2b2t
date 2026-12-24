@@ -316,8 +316,6 @@ textarea::placeholder{color:#b9b9b9}
 .rdn{display:flex;gap:6px;margin-bottom:10px}.rdn b{flex:1;text-align:center;padding:4px 0;border:1px solid #9b9b9b;background:#fff;font:700 13px Tahoma,sans-serif;color:#333;transition:background .4s,color .4s}
 .rdn b.ok{background:#8e0d0d;color:#fff;border-color:#5a0000}.rdv{display:block;width:100%;height:46px;border:1px solid #808080;margin-bottom:8px}
 .rdw .srbt{display:flex;align-items:center;gap:6px}.rdw .rd2{color:#c00}.rdw .rd2.on{box-shadow:inset 0 0 0 2px #c00}.rds{font-size:11px;color:#444;flex:1}
-#dev{position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:3px;align-items:center;font:11px Tahoma,'맑은 고딕',sans-serif;color:#666}#dev[hidden]{display:none}
-#dev button{padding:2px 6px;background:#222;color:#aaa;border:1px solid #444;border-radius:2px;font:inherit;cursor:pointer}#dev button:hover{background:#444;color:#fff}
 .rdi[hidden]{display:none}.rdh{margin:7px 0 0;min-height:14px;font-size:11px;color:#777;word-break:break-word}.rdi{display:flex;gap:6px;align-items:center;margin-top:8px}.rdi input{flex:1}
 /* 번역 버튼 */
 .sk{display:inline-block}
@@ -337,7 +335,6 @@ textarea::placeholder{color:#b9b9b9}
   <div id="cred"></div>
   <div id="ss"><b></b></div>
   <section id="pw"><p>Click to turn on the computer</p></section>
-  <div id="dev" hidden><span>개발자</span><button data-d="1">1일</button><button data-d="2">2일</button><button data-d="3">3일</button><button data-d="4">4일</button><button data-d="5">5일</button><button data-d="6">6일</button><button data-d="7">7일</button><button data-d="end">엔딩</button></div>
   <section id="boot"><div class="bl"><div class="bt"><svg class="flag" width="70" height="63" viewBox="0 0 80 72"><path d="M6 6C16 0 28 0 39 5L35 33C24 28 13 28 2 34Z" fill="#f2552c"/><path d="M43 7C54 12 66 12 78 6L74 34C62 40 50 40 39 35Z" fill="#7cbb2b"/><path d="M1 38C12 32 23 32 34 37L30 65C19 60 8 60-3 66Z" fill="#2c8fe6" transform="translate(3 0)"/><path d="M38 39C49 44 61 44 73 38L69 66C57 72 45 72 34 67Z" fill="#fbbc12"/></svg><h1><small>Microsoft<sup style="font-size:9px;color:#fff;font-style:normal">®</sup></small>Windows<sup>xp</sup></h1></div><div class="lbar"><i><b></b></i></div></div><div class="bcopy">Copyright © 1985-2001<br>Microsoft Corporation</div><div class="bms">Microsoft<sup style="font-size:10px">®</sup></div></section>
   <section id="wel">
     <div class="wdiv"></div>
@@ -396,7 +393,7 @@ const IMG=id=>A[id]||`assets/game/${id}.jpg`;
 const KEY='malkkeum.v5';
 const $=(s,r=document)=>r.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/(window.FAST||1)));
-const show=id=>{for(const s of $('#os').children)s.classList.toggle('show',s.id===id);$('#dev').hidden=!['pw','prep','guide'].includes(id)};
+const show=id=>{for(const s of $('#os').children)s.classList.toggle('show',s.id===id)};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fresh=()=>({tr:0,chatKo:0,done:{},talk:{},unr:{},got:[],part:{},junk:{},ans:{},dates:{},extra:{},lang:'',me:null,day:1,nextAt:0,opened:{},mail:[],read:{},sent:[],fired:{},replied:0});
@@ -1748,11 +1745,9 @@ function jump(n){
 }
 // 예전 저장(메일로 이야기가 오던 때)을 메시지로 옮김
 if(st.mail.some(m=>CH[m])){const old=st.mail.filter(m=>CH[m]);st.mail=st.mail.filter(m=>MAILS[m]);delete st.chat;for(const m of old){const r=st.read[m];seed(m,new Date(st['t_'+m]||'').getTime()||Date.now());if(!r)delete st.read[m]}save()}
-// 개발자용: 시작 화면 왼쪽 아래 버튼으로 원하는 날부터 (진행은 지워짐)
+// 확인용 주소: play.html#day5 는 5일차부터, #end 는 녹음 창부터 (하던 진행은 지워짐)
 let devEnd=false;
-$('#dev').addEventListener('click',e=>{const d=e.target.closest('[data-d]')?.dataset.d;if(!d)return;e.stopPropagation();audioInit();
-  devEnd=d==='end';jump(devEnd?7:+d);if(devEnd)st.binSeen['chat_log.txt']=1;save();setName();boot()});
-{const m=/^#day([1-7])$/.exec(location.hash);if(m){jump(+m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}}
+{const m=/^#(day([1-7])|end)$/.exec(location.hash);if(m){devEnd=m[1]==='end';jump(devEnd?7:+m[2]);if(devEnd){st.binSeen['chat_log.txt']=1;save()}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}}
 // 처음 켰을 때
 st.lang='en';setName();if(st.me)show('pw');else prepScreen();
 }
