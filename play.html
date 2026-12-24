@@ -286,6 +286,9 @@ body.frz #desk{filter:url(#rgbf) contrast(1.4);animation:frz .12s steps(2) infin
 #js.hit img{animation:hit .5s ease-out;object-position:50% 36%}@keyframes hit{from{transform:scale(1.7)}to{transform:scale(1)}}
 .win .bd{position:relative}
 #js.peek{background:#000}#js.peek img{object-fit:contain}
+/* Windows Media Player */
+.wmpv{position:relative;width:100%;height:202px;background:#000}.wmpv>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+.wmpt{padding:4px 8px;background:#1b2a4a;color:#9fd0ff;font:11px Tahoma,sans-serif}
 /* 작은 공포, XP */
 .freeze{position:fixed;inset:0;z-index:9000;cursor:wait}
 .cin .btn.dn{border-style:inset;background:#ddd}
@@ -384,6 +387,7 @@ const OPEN_H=[4,16],OPEN_M=44;
 const nextOpen=(now=Date.now())=>Math.min(...[0,1].flatMap(d=>OPEN_H.map(H=>{const t=new Date(now);t.setDate(t.getDate()+d);t.setHours(H,OPEN_M,0,0);return +t})).filter(t=>t>now));
 const PASS='9f3zk4a1';   // 잠긴 폴더 cover.zip 비밀번호 (녹음에서 말하는 단어로 바꾸기)
 const BGM='assets/Xori - Warm Nights 1 Hour.mp3';   // 배경음악 파일
+const BGM_YT='Sm6NL8be-ao';   // 음악 파일이 없을 때 (게임 링크) 틀 유튜브 공식 영상
 const BGM_VOL=.22;   // 배경음악 크기 (0 ~ 1)
 const PASS4='VIVA';   // 4일차 문제의 답 (F IV E = 5, S IX = 6, VI V A)
 // 엔딩 크레딧 (마음대로 고쳐도 돼요. 빈 줄은 '')
@@ -541,22 +545,51 @@ function audioInit(){
   bgmInit();
 }
 // 배경음악: mute() 로 조용해지는 장면, 놀래키는 장면, 녹음을 듣거나 말하는 동안에는 바로 끊기고, 끝나면 천천히 돌아옴
-let bg=null;
+let bg=null,quiet=0;   // quiet: 이 시각까지는 음악 없음
 function bgmInit(){
   if(bg)return;bg=new Audio(encodeURI(BGM));bg.preload='auto';bg.volume=0;
   bg.onended=()=>{bg.load();bg.play().catch(()=>{})};   // 끝나면 처음부터
-  const tm=setInterval(bgmTick,100);bg.onerror=()=>{clearInterval(tm);bg.pause()};   // 음악 파일이 없으면 음악 없이
+  const tm=setInterval(bgmTick,100);bg.onerror=()=>{clearInterval(tm);bg.pause();ytInit()};   // 음악 파일이 없으면 유튜브로
 }
 function bgmWant(){
   if($('#cred').classList.contains('on'))return 1;
   if(!AC||ending&&$('#blank').classList.contains('show')||recNow||document.querySelector('#js.on,#tiny,.rdw,body.frz'))return 0;
   if(!$('#desk').classList.contains('show')&&!($('#end').classList.contains('show')&&!$('#ewait').hidden))return 0;
-  return master.gain.value>.6?1:0;
+  return Date.now()>=quiet?1:0;
 }
 function bgmTick(){
   const on=bgmWant(),v=on?Math.min(BGM_VOL,bg.volume+BGM_VOL/35):0;   // 3.5초에 걸쳐 돌아옴
   if(on&&bg.paused)bg.play().catch(()=>{});
   bg.volume=v;if(!on&&!bg.paused)bg.pause();
+}
+// 음악 파일이 없을 때: 바탕화면의 Windows Media Player 앱을 켜면 유튜브 공식 영상을 틂. 닫거나 내리면 멈춤
+let yt=null;   // {p: 플레이어, on: 지금 틀어 달라고 했는지, v: 크기}
+function ytInit(){
+  if(yt)return;yt={p:null,on:false,v:0};
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>{yt.dead=1;closeWin('wmp');icons()};document.head.appendChild(s);
+  window.onYouTubeIframeAPIReady=()=>{yt.api=1;ytMount()};
+  setInterval(ytTick,150);
+  if($('#desk').classList.contains('show')&&st.me)icons();
+}
+function openWmp(){
+  if(!yt||yt.dead)return;
+  const el=win('wmp','Windows Media Player',312,276,`<div class="menu"><span>File</span><span>View</span><span>Play</span><span>Tools</span><span>Help</span></div><div class="wmpv"><div></div></div><div class="wmpt">Xori - warm nights</div>`,{x:innerWidth-330,y:14,onClose:ytDrop});
+  if(el)ytMount();
+}
+function ytDrop(){const p=yt?.p;if(!yt)return;yt.p=null;yt.on=false;yt.v=0;try{p?.destroy()}catch(e){}}
+function ytMount(){
+  const box=wins.wmp?.querySelector('.wmpv>div');if(!box||!yt.api||yt.p)return;
+  const p=yt.p=new YT.Player(box,{width:'100%',height:'100%',videoId:BGM_YT,host:'https://www.youtube-nocookie.com',
+    playerVars:{playsinline:1,rel:0,loop:1,playlist:BGM_YT},
+    events:{onReady:()=>{p.ok=1;p.setVolume(0)},onError:()=>{yt.dead=1;closeWin('wmp');icons()}}});
+}
+function ytTick(){
+  const p=yt.p;if(!p||!p.ok)return;
+  const on=!!bgmWant()&&!!wins.wmp&&wins.wmp.style.display!=='none';
+  if(!on){if(yt.on){yt.on=false;yt.v=0;p.setVolume(0);p.pauseVideo()}return}
+  if(!yt.on){yt.on=true;yt.v=0;p.playVideo()}   // 켜질 때 한 번만. 플레이어에서 직접 멈추면 그대로 둠
+  if(yt.v<BGM_VOL){yt.v=Math.min(BGM_VOL,yt.v+BGM_VOL/23);p.setVolume(Math.round(yt.v*100))}
 }
 function tone(f,d,type='sine',v=.08,when=0){if(!AC)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}
 function noise(d,f,v=.2,when=0){if(!AC)return;const t=AC.currentTime+when,s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;bp.type='bandpass';bp.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp).connect(g).connect(master);s.start(t,Math.random());s.stop(t+d+.05)}
@@ -693,7 +726,7 @@ function yell(dur=1.8,v=.5,far=1,pan=0,cut=0){
   for(const [f,q,g] of [[1050,5,1],[1650,7,.75],[3000,8,.5],[4200,9,.25]]){const b=AC.createBiquadFilter(),gg=AC.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;gg.gain.value=g;env.connect(b).connect(gg).connect(out)}
   return (dur+.3)*1000;
 }
-function mute(ms){if(!AC)return;if(bg){bg.volume=0;bg.pause()}const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(0,t);master.gain.setValueAtTime(.7,t+ms/1000)}
+function mute(ms){if(!AC)return;quiet=Date.now()+ms;if(bg){bg.volume=0;bg.pause()}if(yt?.on&&yt.p){yt.on=false;yt.v=0;yt.p.setVolume(0);yt.p.pauseVideo()}const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(0,t);master.gain.setValueAtTime(.7,t+ms/1000)}
 function buzz(sec){if(!AC)return;const t=AC.currentTime,g=AC.createGain();g.gain.value=.2;g.connect(master);[[110,'square'],[221,'sawtooth']].forEach(([f,ty])=>{const o=AC.createOscillator();o.type=ty;o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+sec)});const s=AC.createBufferSource();s.buffer=NB;s.loop=true;s.loopEnd=.06;s.connect(g);s.start(t);s.stop(t+sec)}
 
 /* ===== 아이콘 ===== */
@@ -708,6 +741,7 @@ const BINI='<ellipse cx="24" cy="45" rx="12" ry="2" fill="#0003"/>'+
 const RIM='<ellipse cx="24" cy="12" rx="14.6" ry="3.8" fill="url(#grm)" stroke="#2c5163"/><ellipse cx="24" cy="12.2" rx="12.4" ry="2.5" fill="#1b3644"/>';
 const PAPER='<path d="M13 12.5l1.5-6.5 4 1.8 2.4-5 4.2 3.6 4.6-2.6 1.3 4.8 4.2-.6-1.6 5z" fill="#fbfbf6" stroke="#9097a3" stroke-width=".9"/><path d="M16 9l3 1.5M22 5.5l1.5 3.5M27.5 6.5l.8 3.4" stroke="#b8bec8" stroke-width=".8"/><path d="M26 12.5l4-7.5 5.5 3-2 4.5z" fill="#fff4b8" stroke="#a39859" stroke-width=".8"/>';
 const ICO={
+  wmp:'<circle cx="24" cy="24" r="20" fill="#2f6fc4" stroke="#173f7c"/><path d="M24 4a20 20 0 0 1 20 20H24z" fill="#f08a24"/><path d="M44 24a20 20 0 0 1-20 20V24z" fill="#6fb43a"/><circle cx="24" cy="24" r="12" fill="#f4f8ff" stroke="#8fa8c8"/><path d="M20 17l12 7-12 7z" fill="#1d5fae"/>',
   msn:'<circle cx="31" cy="15" r="7" fill="#7cbb2b" stroke="#3f7a12"/><path d="M19 42q0-18 12-18t13 18z" fill="#7cbb2b" stroke="#3f7a12"/><circle cx="18" cy="17" r="8" fill="#5aa5ee" stroke="#1d5fae"/><path d="M4 45q0-19 14-19t14 19z" fill="#5aa5ee" stroke="#1d5fae"/><path d="M13 13q3-4 7-2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>',
   dir:'<path d="M4 10h15l4 4h21v28H4z" fill="#e2a92c" stroke="#b07d12"/><path d="M4 18h40l-3 24H4z" fill="url(#gf)" stroke="#c38f1c"/><rect x="18" y="24" width="14" height="11" fill="#6fb0ef" stroke="#fff"/>',
   txt:PAGE+'<path d="M16 19h18M16 24h18M16 29h18M16 34h12" stroke="#7b8aa3" stroke-width="1.5"/>',
@@ -790,14 +824,14 @@ function balloon(title,text,ms=7000,onClick){
 }
 
 /* ===== 바탕화면 ===== */
-const DESK=()=>[{k:'pics',name:T('pics'),ic:'dir'},{k:'chat',name:'Windows Messenger',ic:'msn'},{k:'oe',name:T('oe'),ic:'oe'},{k:'bin',name:T('bin'),ic:binItems().length?'binF':'bin'}].concat(st.day>=3?[{k:'zip',name:'cover.zip',ic:'zip'}]:[]);
+const DESK=()=>[{k:'pics',name:T('pics'),ic:'dir'},{k:'chat',name:'Windows Messenger',ic:'msn'},{k:'oe',name:T('oe'),ic:'oe'},{k:'bin',name:T('bin'),ic:binItems().length?'binF':'bin'}].concat(yt&&!yt.dead?[{k:'wmp',name:'Windows Media Player',ic:'wmp'}]:[],st.day>=3?[{k:'zip',name:'cover.zip',ic:'zip'}]:[]);
 function icons(){
   const it=DESK();
   $('#icons').innerHTML=it.map((n,i)=>`<div class="ic" data-k="${n.k}" style="left:12px;top:${12+i*88}px">${S(ICO[n.ic])}<span></span></div>`).join('');
   $('#icons').querySelectorAll('.ic span').forEach((s,i)=>s.textContent=it[i].name);
 }
 $('#icons').addEventListener('pointerdown',e=>{document.querySelectorAll('.ic.sel').forEach(x=>x.classList.remove('sel'));e.target.closest('.ic')?.classList.add('sel')});
-$('#icons').addEventListener('dblclick',e=>{const k=e.target.closest('.ic')?.dataset.k;if(k==='pics')openPics();if(k==='oe')openOE();if(k==='bin')openBin();if(k==='zip')openZip();if(k==='chat')openMsn()});
+$('#icons').addEventListener('dblclick',e=>{const k=e.target.closest('.ic')?.dataset.k;if(k==='pics')openPics();if(k==='oe')openOE();if(k==='wmp')openWmp();if(k==='bin')openBin();if(k==='zip')openZip();if(k==='chat')openMsn()});
 $('#desk').addEventListener('pointerdown',e=>{if(!e.target.closest('#smenu,#start'))$('#smenu').classList.remove('open')});
 $('#start').onclick=()=>{$('#smenu').classList.toggle('open');clk()};
 $('#smenu').addEventListener('click',async e=>{
@@ -806,6 +840,7 @@ $('#smenu').addEventListener('click',async e=>{
   if([T('pics'),'My Pictures','내 그림'].includes(name)||a==='folder')return openPics();
   if(['E-mail','전자 메일','Outlook Express'].includes(name))return openOE();
   if(name==='Windows Messenger')return openMsn();
+  if(name==='My Music'&&yt&&!yt.dead)return openWmp();
   if(name==='Help and Support'){win('help','Help and Support',620,540,`<div class="gwin">${GUIDE}</div>`);return}
   if(a==='deny')msg(name,T('deny'));
   if(a==='reset'){if(await msg('Windows',T('logoff'),{icon:'q',btns:['OK','Cancel']})===0){closeAll();boot()}}
@@ -1091,7 +1126,7 @@ async function tiny(w){
     br?.stop();br=null;if(AC){master.gain.cancelScheduledValues(0);master.gain.value=1}
     scream();const J=$('#js');J.className='on shake hit';J.innerHTML=`<img alt="" src="${IMG('face')}">`;ov.remove();
     await sleep(380);J.querySelector('img').classList.add('neg');await sleep(110);J.querySelector('img').classList.remove('neg');await sleep(900);
-    J.className='';J.innerHTML='';if(AC){master.gain.cancelScheduledValues(0);master.gain.value=0;master.gain.setValueAtTime(.7,AC.currentTime+3)}
+    J.className='';J.innerHTML='';if(AC){master.gain.cancelScheduledValues(0);master.gain.value=0;master.gain.setValueAtTime(.7,AC.currentTime+3);quiet=Date.now()+3000}
   }finally{br?.stop();ov.remove();removeEventListener('keydown',go,true)}
 }
 // 놀래킬 때 소리: 거친 잡음과 낮은 울림이 한꺼번에
@@ -1581,7 +1616,7 @@ async function checkDay(){
 // 파일 이름만 겨우 보이고 바로 끊김
 async function cutDay(){
   cutting=true;SID++;$('#bal').classList.remove('on');mute(120000);await sleep(900);
-  if(today().end==='crash'){if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}await crash()}
+  if(today().end==='crash'){quiet=0;if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}await crash()}
   endDay();
 }
 async function crash(){
@@ -1593,7 +1628,7 @@ async function finale(){
   show('blank');await sleep(2500);
   const J=$('#js');
   // 액자 그림이 깨지면서 글이 써짐
-  if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
+  quiet=0;if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
   J.className='on gfr';J.innerHTML=`<img alt="" src="${IMG('frame')}"><img class="g1" alt="" src="${IMG('frame')}"><img class="g2" alt="" src="${IMG('frame')}"><p class="gtx"></p>`;
   const tx=J.querySelector('.gtx');let on=true;
   (async()=>{while(on){J.classList.toggle('burst',Math.random()<.35);if(J.classList.contains('burst'))noise(.12,300+Math.random()*2000,.25);await sleep(90+Math.random()*420)}})();
@@ -1601,7 +1636,7 @@ async function finale(){
   for(const c of 'he is jackson'){tx.textContent+=c;noise(.05,2500,.2);await sleep(c===' '?260:190)}
   await sleep(3800);on=false;J.className='';J.innerHTML='';mute(99999);await sleep(1400);
   // 파란 눈이 4초 동안 깜박임
-  if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
+  quiet=0;if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
   J.className='on eyeb';J.innerHTML=`<img alt="" src="${IMG('eye')}">`;const im=J.querySelector('img');
   for(const t0=Date.now();Date.now()-t0<4000/(window.FAST||1);){im.style.opacity=im.style.opacity==='0'?'1':'0';if(im.style.opacity==='1')noise(.04,900,.15);await sleep(60+Math.random()*200)}
   J.className='';J.innerHTML='';mute(99999);await sleep(2500);
@@ -1629,7 +1664,7 @@ async function endDay(){
   const en=line();t.textContent=en;t.className='on';await sleep(st.tr?3800:6500);
   if(st.tr){await morph(t,en,lineKo(),'j',[1,4,5].includes(st.day));await sleep(5000)}
   await sleep(2500);t.className='';await sleep(3500);if(my!==SID)return;
-  if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
+  quiet=0;if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
   timer();
 }
 let tmT;
@@ -1660,6 +1695,8 @@ const GUIDE=`<h1>게임 안내</h1>
 <li>바탕화면의 <b>Windows Messenger</b>를 열면 연락처가 나와요. 이름을 누르면 대화 창이 열리고, 이름 옆 숫자는 안 읽은 메시지 수예요.</li>
 <li>답장하려면 아래 칸에 글을 쓰고 <b>Enter</b>나 <b>Send</b>를 누르세요. 답장은 해도 되고 안 해도 돼요.</li>
 <li>가족이나 광고 메시지는 안 읽어도 게임이 진행돼요.</li></ul>
+<h2>음악 듣기</h2>
+<p>바탕화면에 <b>Windows Media Player</b>가 있으면 두 번 클릭해 보세요. 켜 두면 배경음악이 나오고, 닫거나 내리면 꺼져요. 유튜브에서 재생돼요.</p>
 <h2>메일 보기</h2>
 <ul><li><b>Outlook Express</b>에는 광고와 가족 메일이 와요. <b>Inbox</b>는 받은 메일, <b>Deleted Items</b>는 지운 메일이에요. 지운 메일에 중요한 것이 있을 수 있어요.</li>
 <li>메일에 답장하려면 메일을 고르고 위쪽의 <b>Reply</b> 버튼을 누른 뒤, 글을 쓰고 <b>Send</b>를 누르세요.</li></ul>

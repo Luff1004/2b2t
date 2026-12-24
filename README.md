@@ -16,7 +16,7 @@ python -m http.server 8765
 
 ## 배경음악
 
-음악 파일은 저장소에 없어요. `assets/Xori - Warm Nights 1 Hour.mp3` 자리에 직접 넣으면 나와요. 없어도 게임은 돼요.
+Xori - warm nights. 링크에서는 바탕화면의 Windows Media Player 앱을 켜면 [가수 공식 유튜브 영상](https://www.youtube.com/watch?v=Sm6NL8be-ao)이 나와요. 음악 파일은 저장소에 없어요.
 
 ## 고치기
 
