@@ -234,7 +234,7 @@ body.frz #desk{filter:url(#rgbf) contrast(1.4);animation:frz .12s steps(2) infin
 .rtx{border-top:1px solid #d6d2c2!important;user-select:text!important}
 /* 녹음기 */
 .fxm{display:none;position:absolute;left:62px;top:52px;background:#fff;border:1px solid #888;box-shadow:2px 2px 4px #0005;z-index:5;padding:2px 0}
-.fxm.on{display:block}.fxm div{padding:3px 22px;white-space:nowrap;cursor:default}.fxm div:hover{background:#316ac5;color:#fff}
+.fxm.on{display:block}.fxm div{padding:3px 22px;white-space:nowrap;cursor:default}.fxm div:hover{background:#316ac5;color:#fff}.fxm .no,.fxm .no:hover{background:none;color:#aca899}
 .menu .fx{cursor:default}
 .srb{flex:1;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
 .srt{display:flex;align-items:center;justify-content:space-between;font-size:11px}
@@ -1523,20 +1523,19 @@ async function recBuf(){
 function revBuf(b){const r=AC.createBuffer(b.numberOfChannels,b.length,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=r.getChannelData(c);for(let i=0,n=s.length;i<n;i++)d[i]=s[n-1-i]}return r}
 function openRec(){
   const el=win('rec','steve.wav - Sound Recorder',340,196,`<div class="menu"><span>File</span><span>Edit</span><span class="fx">Effects</span><span>Help</span></div>
-  <div class="fxm"><div data-e="vu">Increase Volume (by 25%)</div><div data-e="vd">Decrease Volume</div><div data-e="su">Increase Speed (by 100%)</div><div data-e="sd">Decrease Speed</div><div data-e="echo">Add Echo</div><div data-e="rev">Reverse</div></div>
+  <div class="fxm"><div class="no">Increase Volume (by 25%)</div><div class="no">Decrease Volume</div><div class="no">Increase Speed (by 100%)</div><div class="no">Decrease Speed</div><div class="no">Add Echo</div><div data-e="rev">Reverse</div></div>
   <div class="srb"><div class="srt"><span>Position:<br><b class="pos">0.00 sec.</b></span><canvas class="wv" width="128" height="40"></canvas><span style="text-align:right">Length:<br><b class="len">0.00 sec.</b></span></div>
   <div class="srs"><i></i></div>
   <div class="srbt"><button class="sb" data-b="home">&#9664;&#9664;</button><button class="sb" data-b="end">&#9654;&#9654;</button><button class="sb" data-b="play">&#9654;</button><button class="sb" data-b="stop">&#9632;</button><button class="sb rd" disabled>&#9679;</button></div></div>`,{icon:'wav',onClose:()=>recStop()});
   if(!el)return;
-  const R_={buf:null,vol:1,speed:1,echo:false,src:null,t0:0,off:0};el._r=R_;
+  const R_={buf:null,src:null,t0:0,off:0};el._r=R_;
   recBuf().then(b=>{R_.buf=b;el.querySelector('.len').textContent=b.duration.toFixed(2)+' sec.';drawWave(el)}).catch(()=>{});
   const fx=el.querySelector('.fxm');
   el.querySelector('.fx').onclick=e=>{e.stopPropagation();fx.classList.toggle('on');clk()};
   el.addEventListener('pointerdown',e=>{if(!e.target.closest('.fx,.fxm'))fx.classList.remove('on')});
   fx.onclick=e=>{const k=e.target.closest('[data-e]')?.dataset.e;if(!k||!R_.buf)return;fx.classList.remove('on');clk();recStop();R_.off=0;
-    if(k==='rev')R_.buf=revBuf(R_.buf);
-    if(k==='vu')R_.vol*=1.25;if(k==='vd')R_.vol/=1.25;if(k==='su')R_.speed=Math.min(4,R_.speed*2);if(k==='sd')R_.speed=Math.max(.25,R_.speed/2);if(k==='echo')R_.echo=true;
-    el.querySelector('.len').textContent=(R_.buf.duration/R_.speed).toFixed(2)+' sec.';drawWave(el)};
+    R_.buf=revBuf(R_.buf);   // 쓸 수 있는 효과는 Reverse 하나
+    el.querySelector('.len').textContent=R_.buf.duration.toFixed(2)+' sec.';drawWave(el)};
   el.querySelector('.srbt').onclick=e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(!b||!R_.buf)return;
     if(b==='play')recPlay(el);if(b==='stop')recStop();if(b==='home'){recStop();R_.off=0;tickRec(el)}if(b==='end'){recStop();R_.off=R_.buf.duration;tickRec(el)}};
 }
@@ -1551,16 +1550,15 @@ let recNow=null;
 function recPlay(el){
   recStop();const R_=el._r;if(R_.off>=R_.buf.duration-.01)R_.off=0;
   const s=AC.createBufferSource(),g=AC.createGain(),an=AC.createAnalyser();an.fftSize=256;
-  s.buffer=R_.buf;s.playbackRate.value=R_.speed;g.gain.value=Math.min(4,R_.vol*1.4);
+  s.buffer=R_.buf;g.gain.value=1.4;
   s.connect(g);g.connect(an);an.connect(master);
-  if(R_.echo){const d=AC.createDelay(1),fb=AC.createGain();d.delayTime.value=.22;fb.gain.value=.35;g.connect(d);d.connect(fb);fb.connect(d);d.connect(an)}
   s.start(0,R_.off);R_.t0=AC.currentTime;R_.src=s;recNow={el,an,s};
   const data=new Uint8Array(an.fftSize);
   const loop=()=>{if(recNow?.s!==s)return;an.getByteTimeDomainData(data);drawWave(el,data);tickRec(el,true);requestAnimationFrame(loop)};loop();
   s.onended=()=>{if(recNow?.s===s){R_.off=R_.buf.duration;recNow=null;drawWave(el);tickRec(el)}};
 }
-function recStop(){if(!recNow)return;const {el,s}=recNow,R_=el._r;recNow=null;R_.off=Math.min(R_.buf.duration,R_.off+(AC.currentTime-R_.t0)*R_.speed);try{s.stop()}catch(e){}drawWave(el);tickRec(el)}
-function tickRec(el,live){const R_=el._r;const p=live?Math.min(R_.buf.duration,R_.off+(AC.currentTime-R_.t0)*R_.speed):R_.off;el.querySelector('.pos').textContent=(p/R_.speed).toFixed(2)+' sec.';el.querySelector('.srs i').style.left=(p/R_.buf.duration*100)+'%'}
+function recStop(){if(!recNow)return;const {el,s}=recNow,R_=el._r;recNow=null;R_.off=Math.min(R_.buf.duration,R_.off+(AC.currentTime-R_.t0));try{s.stop()}catch(e){}drawWave(el);tickRec(el)}
+function tickRec(el,live){const R_=el._r;const p=live?Math.min(R_.buf.duration,R_.off+(AC.currentTime-R_.t0)):R_.off;el.querySelector('.pos').textContent=p.toFixed(2)+' sec.';el.querySelector('.srs i').style.left=(p/R_.buf.duration*100)+'%'}
 
 /* ===== 잠긴 압축 폴더 ===== */
 const norm=s=>String(s).toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]/g,'');
@@ -1705,12 +1703,8 @@ const GUIDE=`<h1>게임 안내</h1>
 <li>채팅에서는 한 번만 눌러 두면 새로 오는 말도 한국어로 바뀌어요.</li></ul>
 <h2>녹음 파일 듣고 편집하기</h2>
 <ul><li>메일에 붙은 녹음 파일(Attach)을 누르면 녹음기가 열려요. ▶ 는 재생, ■ 는 정지예요.</li>
-<li>위쪽의 <b>Effects</b>를 누르면 소리를 편집할 수 있어요.</li></ul>
-<table><tr><td>Reverse</td><td>소리를 거꾸로 뒤집어요. 말이 이상하게 들리면 써 보세요. 한 번 더 누르면 원래대로 돌아와요.</td></tr>
-<tr><td>Increase Volume</td><td>소리를 크게</td></tr><tr><td>Decrease Volume</td><td>소리를 작게</td></tr>
-<tr><td>Increase Speed</td><td>빠르게</td></tr><tr><td>Decrease Speed</td><td>느리게. 받아 적을 때 좋아요.</td></tr>
-<tr><td>Add Echo</td><td>울리게</td></tr></table>
-<p>Reverse나 속도를 바꾼 다음에는 ▶ 를 다시 눌러야 들려요.</p>
+<li>말이 이상하게 들리면 위쪽의 <b>Effects</b>를 누르고 <b>Reverse</b>를 누르세요. 소리가 거꾸로 뒤집혀요. 한 번 더 누르면 원래대로 돌아와요.</li>
+<li>뒤집은 다음에는 ▶ 를 다시 눌러야 들려요. Effects의 다른 메뉴는 쓸 수 없어요.</li></ul>
 <h2>비밀번호와 문제</h2>
 <p>비밀번호는 대문자와 소문자를 가리지 않고, 띄어쓰기도 상관없어요. 틀려도 다시 할 수 있어요.</p>
 <h2>하루가 끝나는 때</h2>
