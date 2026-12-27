@@ -233,9 +233,10 @@ body.frz #desk{filter:url(#rgbf) contrast(1.4);animation:frz .12s steps(2) infin
 .oebody{flex:1;overflow:auto;padding:10px 12px;font:13px/1.6 Arial,'굴림',sans-serif;white-space:pre-wrap;word-break:break-all;user-select:text}
 .rtx{border-top:1px solid #d6d2c2!important;user-select:text!important}
 /* 녹음기 */
-.fxm{display:none;position:absolute;left:62px;top:52px;background:#fff;border:1px solid #888;box-shadow:2px 2px 4px #0005;z-index:5;padding:2px 0}
+.fxm{display:none;position:absolute;left:62px;top:23px;background:#fff;border:1px solid #888;box-shadow:2px 2px 4px #0005;z-index:5;padding:2px 0}
 .fxm.on{display:block}.fxm div{padding:3px 22px;white-space:nowrap;cursor:default}.fxm div:hover{background:#316ac5;color:#fff}.fxm .no,.fxm .no:hover{background:none;color:#aca899}
 .menu .fx{cursor:default}
+.recw{overflow:visible}.recw .tb{border-radius:7px 7px 0 0}   /* 효과 메뉴가 창 밖으로 펼쳐져도 안 잘리게 */
 .srb{flex:1;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
 .srt{display:flex;align-items:center;justify-content:space-between;font-size:11px}
 .srt b{font-weight:400}
@@ -1522,11 +1523,12 @@ async function recBuf(){
 function revBuf(b){const r=AC.createBuffer(b.numberOfChannels,b.length,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=r.getChannelData(c);for(let i=0,n=s.length;i<n;i++)d[i]=s[n-1-i]}return r}
 function openRec(){
   const el=win('rec','steve.wav - Sound Recorder',340,196,`<div class="menu"><span>File</span><span>Edit</span><span class="fx">Effects</span><span>Help</span></div>
-  <div class="fxm"><div class="no">Increase Volume (by 25%)</div><div class="no">Decrease Volume</div><div class="no">Increase Speed (by 100%)</div><div class="no">Decrease Speed</div><div class="no">Add Echo</div><div data-e="rev">Reverse</div></div>
+  <div class="fxm"><div data-e="rev">Reverse</div><div class="no">Increase Volume (by 25%)</div><div class="no">Decrease Volume</div><div class="no">Increase Speed (by 100%)</div><div class="no">Decrease Speed</div><div class="no">Add Echo</div></div>
   <div class="srb"><div class="srt"><span>Position:<br><b class="pos">0.00 sec.</b></span><canvas class="wv" width="128" height="40"></canvas><span style="text-align:right">Length:<br><b class="len">0.00 sec.</b></span></div>
   <div class="srs"><i></i></div>
   <div class="srbt"><button class="sb" data-b="home">&#9664;&#9664;</button><button class="sb" data-b="end">&#9654;&#9654;</button><button class="sb" data-b="play">&#9654;</button><button class="sb" data-b="stop">&#9632;</button><button class="sb rd" disabled>&#9679;</button></div></div>`,{icon:'wav',onClose:()=>recStop()});
   if(!el)return;
+  el.classList.add('recw');
   const R_={buf:null,src:null,t0:0,off:0};el._r=R_;
   recBuf().then(b=>{R_.buf=b;el.querySelector('.len').textContent=b.duration.toFixed(2)+' sec.';drawWave(el)}).catch(()=>{});
   const fx=el.querySelector('.fxm');
