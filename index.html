@@ -381,9 +381,8 @@ DOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOORDOOR
 <script>
 {
 /* ===== 설정 ===== */
-// 다음 날이 열리는 시각: 하루가 끝난 뒤 시계가 처음 4시 44분이 될 때 (오전, 오후 둘 다)
-const OPEN_H=[4,16],OPEN_M=44;
-const nextOpen=(now=Date.now())=>Math.min(...[0,1].flatMap(d=>OPEN_H.map(H=>{const t=new Date(now);t.setDate(t.getDate()+d);t.setHours(H,OPEN_M,0,0);return +t})).filter(t=>t>now));
+// 하루가 끝난 뒤 다음 날이 열릴 때까지 기다리는 시간
+const WAIT=10000;
 const PASS='9f3zk4a1';   // 잠긴 폴더 cover.zip 비밀번호 (녹음에서 말하는 단어로 바꾸기)
 const BGM='assets/Xori - Warm Nights 1 Hour.mp3';   // 배경음악 파일
 const BGM_YT='Sm6NL8be-ao';   // 음악 파일이 없을 때 (게임 링크) 틀 유튜브 공식 영상
@@ -414,7 +413,7 @@ en:{
   inbox:'Inbox',outbox:'Outbox',sent:'Sent Items',deleted:'Deleted Items',drafts:'Drafts',local:'Local Folders',folders:'Folders',
   from:'From',to:'To',subj:'Subject',recv:'Received',
   tb:['Create Mail','Reply','Reply All','Forward','Print','Delete','Send/Recv','Addresses','Find'],send:'Send',
-  nextIn:h=>`He comes back at 4:44 ${h}`,ready:d=>`Day ${d}`,objects:n=>`${n} objects`,empty:'Empty the Recycle Bin',
+  nextIn:'He is coming back',ready:d=>`Day ${d}`,objects:n=>`${n} objects`,empty:'Empty the Recycle Bin',
   deny:'This location is not available.\nAccess is denied.',logoff:'Are you sure you want to log off?',
   menu:['File','Edit','View','Favorites','Tools','Help'],taken:'Date Taken',folder:'File Folder',
   checkPhone:'Check your phone.'
@@ -427,7 +426,7 @@ ko:{
   inbox:'받은 편지함',outbox:'보낼 편지함',sent:'보낸 편지함',deleted:'지운 편지함',drafts:'임시 보관함',local:'로컬 폴더',folders:'폴더',
   from:'보낸 사람',to:'받는 사람',subj:'제목',recv:'받은 날짜',
   tb:['새 메일','회신','전체 회신','전달','인쇄','삭제','보내기/받기','주소','찾기'],send:'보내기',
-  nextIn:h=>`${h==='AM'?'새벽':'오후'} 4시 44분에 다시 와`,ready:d=>`${d}일차`,objects:n=>`개체 ${n}개`,empty:'휴지통 비우기',
+  nextIn:'그가 다시 오고 있어',ready:d=>`${d}일차`,objects:n=>`개체 ${n}개`,empty:'휴지통 비우기',
   deny:'이 위치를 사용할 수 없습니다.\n액세스가 거부되었습니다.',logoff:'로그오프하시겠습니까?',
   menu:['파일(F)','편집(E)','보기(V)','즐겨찾기(A)','도구(T)','도움말(H)'],taken:'찍은 날짜',folder:'파일 폴더',
   checkPhone:'휴대폰을 확인해 보세요.'
@@ -1656,7 +1655,7 @@ const LAST=[
 ];
 async function endDay(){
   SID++;closeAll();clearInterval(clockT);
-  st.nextAt=nextOpen();save();ending=binReady=cutting=false;
+  st.nextAt=Date.now()+WAIT;save();ending=binReady=cutting=false;
   const my=SID,[line,lineKo]=LAST[st.day-1],t=$('#etxt');
   show('end');$('#ewait').hidden=true;$('#edone').hidden=true;t.className='';t.textContent='';
   await sleep(4000);
@@ -1664,12 +1663,13 @@ async function endDay(){
   if(st.tr){await morph(t,en,lineKo(),'j',[1,4,5].includes(st.day));await sleep(5000)}
   await sleep(2500);t.className='';await sleep(3500);if(my!==SID)return;
   quiet=0;if(AC){master.gain.cancelScheduledValues(0);master.gain.value=.7}
-  timer();
+  st.nextAt=Date.now()+WAIT;timer();   // 검은 화면이 끝난 때부터 센다
 }
 let tmT;
 function timer(){
   show('end');$('#etxt').textContent='';$('#edone').hidden=true;
-  $('#ewait').hidden=false;$('#enx').textContent=T('nextIn')(new Date(st.nextAt).getHours()<12?'AM':'PM');clearTimeout(tmT);
+  $('#ewait').hidden=false;$('#enx').textContent=T('nextIn');clearTimeout(tmT);
+  st.nextAt=Math.min(st.nextAt,Date.now()+WAIT);save();   // 예전 저장(4시 44분 대기)도 10초로
   const tick=()=>{const left=Math.max(0,st.nextAt-Date.now()),s=Math.ceil(left/1000);
     $('#tm').textContent=[s/3600|0,(s%3600)/60|0,s%60].map(v=>String(v).padStart(2,'0')).join(':');
     if(left<=0){$('#again').textContent=T('ready')(st.day+1);$('#edone').hidden=false;return}
@@ -1714,7 +1714,7 @@ const GUIDE=`<h1>게임 안내</h1>
 <p>비밀번호는 대문자와 소문자를 가리지 않고, 띄어쓰기도 상관없어요. 틀려도 다시 할 수 있어요.</p>
 <h2>하루가 끝나는 때</h2>
 <p>게임은 7일 동안 이어져요. 그날 온 사진과 잭슨의 메시지를 다 보면 <b>Recycle Bin</b>(휴지통)에 새 파일이 생기고, 휴지통을 열면 그날이 끝나요. 파일 내용은 다음 날 휴지통에서 읽을 수 있어요. 뭘 해야 할지 모르겠으면 오른쪽 아래 알림을 보세요.</p>
-<p>다음 날은 시계가 <b>4시 44분</b>이 되면 열려요. 새벽과 오후, 하루에 두 번이에요. 화면에 남은 시간이 나와요. 컴퓨터를 껐다 켜도 괜찮아요.</p>
+<p>하루가 끝나면 <b>10초</b> 뒤에 다음 날이 열려요. 화면에 남은 시간이 나와요. 중간에 껐다 켜도 괜찮아요.</p>
 <h2>마지막 녹음</h2>
 <p>마지막에 <b>READ THIS</b> 창이 뜨면, 창 왼쪽에 있는 문양과 <b>같은 문양이 그려진 자료</b>를 쓰세요. 성경책에서 그 번호들을 찾아 <b>영어로</b> 소리 내어 읽으세요. ● 버튼을 누르면 녹음이 시작돼요. 맞게 읽은 번호는 빨갛게 바뀌어요. 크롬은 목소리를 글자로 바꾸려고 구글 서버로 보내요. 마이크를 쓸 수 없으면 아래 칸에 직접 써도 돼요.</p>
 <h2>알아 두세요</h2>
